@@ -283,13 +283,15 @@ All 3 & 45.01 & 48.84 & 58.56 & $+3.82$ ($+2.45$, $+5.24$) \\
 
 \section{Code Overview}
 
-\path{prune_early/} holds the judge as an installable library, \path{scripts/} runs it with MAGI-1, and \path{paper/} holds the GPU scripts that made our videos (\path{generation/}) and the scripts that score them and build every table (\path{analysis/}). Line numbers refer to the uploaded code. The repository README maps every number in this report to the script and output file that produce it.
+\path{prune_early/} holds the judge as an installable library, \path{scripts/} runs it with MAGI-1, \path{get_started/} holds seven notebooks that go from the benchmark to judging our videos, and \path{paper/} holds the GPU scripts that made our videos (\path{generation/}) and the scripts that score them and build every table (\path{analysis/}). Line numbers refer to the public code at \url{https://github.com/sohamkumar1703/prune-early}. The README shows how to install the judge and run it with MAGI-1.
 
 \paragraph{The judge (ours).} \path{prune_early/early_signals.py} lines 68--91 build the motion grid and lines 120--149 the pool of 11 signals. In \path{prune_early/frozen_judge.py}, lines 36--49 compute the three signals, 52--57 the rescaling and 60--72 the score and top-$K$ choice, with settings in \path{frozen_judge.json}, unchanged since October~28.
 
 \paragraph{Generation (ours, around MAGI-1).} \path{generation/generate.py} lines 52--81 run one candidate and log when each chunk is ready, \path{generation/generate_preview.py} lines 46--69 decode the guesses $\hat{x}_0$, and \path{generation/proprio_magi.py} lines 43--113 implement Proprio.
 
-\paragraph{Evaluation (ours).} \path{analysis/evaluate_candidates.py} lines 53--93 run the official Physics-IQ scorer on every candidate, and \path{analysis/compare_main.py} lines 89--110 compute best-of-$M$ and the pruning curve. Every table has its own script, listed in the README.
+\paragraph{Stopping and resuming (ours).} \path{scripts/magi_resume.py} runs MAGI-1's denoising steps one at a time. Lines 68--87 pause a run after its first chunk, 89--94 save its state and 96--122 resume it and rebuild the attention cache of the input video. \path{scripts/prune_magi.py} lines 75--108 apply the whole method to a new input, and \path{generation/stop_test.py} lines 118--184 time it and compare each kept video with the main run.
+
+\paragraph{Evaluation (ours).} \path{analysis/evaluate_candidates.py} lines 53--93 run the official Physics-IQ scorer on every candidate, and \path{analysis/compare_main.py} lines 89--110 compute best-of-$M$ and the pruning curve. Each table is built by its own script in \path{analysis/}.
 
 \paragraph{External code.} We use, without changes, the \href{https://github.com/google-deepmind/physics-IQ-benchmark}{Physics-IQ scorer}, \href{https://github.com/SandAI-org/MAGI-1}{MAGI-1}, \href{https://github.com/ChristianInterno/GeoPhys}{GeoPhys} (GeoPhys++), V-JEPA~2, VideoScore2 and \href{https://github.com/google-deepmind/tapnet}{TAPNet} (TRAJAN, whose demo code is copied in \path{generation/trajan_score.py} lines 39--51).
 
@@ -317,7 +319,7 @@ Total & \tbd{?} & \tbd{?} & \tbd{?} \\
 \label{tab:hours}
 \end{table}
 
-\paragraph{Timeline.} Table~\ref{tab:hours} gives our hours per stage. We worked in the order of cost. We studied the 24B videos on a laptop (October), froze the judge (October~28), ran the main test (November~2), then the extra seeds, side cameras, guesses and baselines (November~10 to~18).
+\paragraph{Timeline.} Table~\ref{tab:hours} gives our hours per stage. We worked in the order of cost. We studied the 24B videos on a laptop (October), froze the judge (October~28), ran the main test (November~2), then the extra seeds, side cameras, guesses and baselines (November~10 to~18), and stopped runs for real (December~3).
 
 \paragraph{Human work.} The team chose the question, the benchmark and the baselines, and decided each experiment and its success rule before running it. Soham set up MAGI-1 on the department GPU server and ran the generation and the experiments. Shreenidhi and Aniruddha ran the side-camera generation, analysed the results, chose the next experiments and, with Soham, reviewed each result. \tbd{(check and adjust)}
 
