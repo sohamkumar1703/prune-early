@@ -1,0 +1,2 @@
+scenario_id,seeds,first_second_seconds,judge_seconds_wall,judge_seconds_inside,judge_scores,kept_seed,kept_full_seconds,kept_first_chunk_seconds,same_as_main_run,gpu,mode,kept_resume_seconds,state_save_seconds
+0002_perspective-center_trimmed-ball-and-block-fall,0/1/2/3/4/5/6/7,1170.11/1091.17/1091.15/1091.45/1091.48/1091.16/1091.3/1091.18,1.68,1.61,-1.5832/0.9101/-0.4223/1.5035/-0.4752/1.1579/0.9798/-13.9693,3,,1090.44,True,NVIDIA A100-PCIE-40GB,resume,1347.37,0.19/0.21/0.45/0.25/0.21/0.19/0.22/0.19

@@ -34,7 +34,7 @@ The cost is the problem. Verifiers score finished videos, so all $N$ versions ar
 
 We built such a judge. It trains no network and rests on one bet. All versions continue the same real video, so motion that many of them share is more likely to be right, while errors such as flicker differ between seeds.
 
-We chose the judge on the public 24B videos, froze it, and tested it on 2,112 new MAGI-1 4.5B videos we generated for Physics-IQ Verified~\citep{physiqverified}. From the first second its pick gains $+4.46$ points over a random pick on the center camera with seeds 0 to 7, $+2.48$ on average over random sets of 8 of our 16 seeds, and $+3.82$ over all three cameras. Stopping the other 7 of 8 saves 48\% of the GPU time and still beats best-of-$M$ at the same cost. Judging MAGI-1's rough guess of the first second keeps a gain of $+3.55$ and saves 64\%.
+We chose the judge on the public 24B videos, froze it, and tested it on 2,112 new MAGI-1 4.5B videos we generated for Physics-IQ Verified~\citep{physiqverified}. From the first second its pick gains $+4.46$ points over a random pick on the center camera with seeds 0 to 7, $+2.48$ on average over random sets of 8 of our 16 seeds, and $+3.82$ over all three cameras. Stopping the other 7 of 8 saves 48\% of the GPU time (47.1\% measured when we stop runs for real) and still beats best-of-$M$ at the same cost. Judging MAGI-1's rough guess of the first second keeps a gain of $+3.55$ and saves 64\%.
 
 \begin{figure*}[t]
 \centering
@@ -231,7 +231,7 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 
 \paragraph{Keeping two.} Keeping 2 and letting GeoPhys++ choose gives the highest quality, a gain of $+5.17$, and still saves 41\%. The early judge removes clear failures, and the full-video verifier separates the two that remain. Costs come from complete runs, and same-seed reruns gave byte-identical videos, so a kept candidate can be finished exactly as it would have been.
 
-\paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU (\path{analysis/judge_time.py}, all 66 experiments), against 166 A100-minutes spent when keeping 1 of 8. With the judge included the saving stays at 48\%, 169 A100-hours over the 66 experiments. It is a saving in GPU time. With one GPU per candidate the kept run still ends after 39.9 minutes, but the other 7 GPUs are free after 18.
+\paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU (\path{analysis/judge_time.py}, all 66 experiments), against 166 A100-minutes spent when keeping 1 of 8. With the judge included the saving stays at 48\%, 169 A100-hours over the 66 experiments. It is a saving in GPU time. With one GPU per candidate the kept run ends after 40.5 minutes with the pause to judge, against 39.9 uninterrupted, but the other 7 GPUs are free after 18.
 
 \subsection*{Q4. Does the recipe carry to other model families?}
 
@@ -338,17 +338,17 @@ Total & \tbd{?} & \tbd{?} & \tbd{?} \\
 
 \paragraph{Fitting on shared GPUs.} Our scripts refuse any GPU in use, so the guess recorder stops right after the $\tau=0.3$ guess to fit on one or two free GPUs. Seeds 4 to 7 ran on busier GPUs, so the ready times in Table~\ref{tab:preview} come from seeds 0 to 3.
 
-\paragraph{What is not done.} A midway grader asked us to stop the weaker candidates for real. The savings are still projected from timed complete runs plus the measured judge time. Same-seed reruns are byte-identical, so stopping for real gives the same videos, and \path{generation/stop_test.py} now does it, timing each step on a few experiments.
+\paragraph{Stopping for real.} A midway grader asked us to stop the weaker candidates for real. \path{generation/stop_test.py} does this for 4 center experiments with seeds 0 to 7 on one A100. Each seed runs to its first second and saves its state, the judge picks one, and only that seed is finished. The saved state (\path{scripts/magi_resume.py}) holds the latents and step counts, 72\,MB per seed written in 0.2\,s, and the attention cache of the input video is rebuilt on resume. In all 4 experiments the resumed video is the same file as the uninterrupted main run, and the kept seed needs 22.4 more minutes. The measured saving is 47.1\% against finishing all 8, 11.25 A100-hours against 21.28, close to the 48\% projected from complete runs.
 
 \section{Conclusion}
 
-A training-free judge that keeps the candidates whose first-second motion agrees with the others picks better MAGI-1 videos than a random pick on every camera view and physics category, by $+2.48$ for a typical 8 candidates and $+3.29$ with 16. It beats five published verifiers at 1\,s and, by stopping the rest, saves 48\% of the GPU time while beating best-of-$M$ at the same cost. Next we would test the recipe on other autoregressive generators.
+A training-free judge that keeps the candidates whose first-second motion agrees with the others picks better MAGI-1 videos than a random pick on every camera view and physics category, by $+2.48$ for a typical 8 candidates and $+3.29$ with 16. It beats five published verifiers at 1\,s and, by stopping the rest, saves 48\% of the GPU time (47.1\% measured) while beating best-of-$M$ at the same cost. Next we would test the recipe on other autoregressive generators.
 
 \section{Thought Experiment on Compute}\label{sec:compute}
 
-\paragraph{Actual use.} The 2,112 test videos took 1,405 A100-hours, the guesses of Q5 109, Proprio 13 and VideoScore2 with reruns 17, 1,543 in all plus \tbd{?} of TRAJAN, \$4,228 at \$2.74 per A100-hour (AWS) before TRAJAN.
+\paragraph{Actual use.} The 2,112 test videos took 1,405 A100-hours, the guesses of Q5 109, Proprio 13, VideoScore2 with reruns 17 and the stopping test 11, 1,554 in all plus \tbd{?} of TRAJAN, \$4,259 at \$2.74 per A100-hour (AWS) before TRAJAN.
 
-\paragraph{With extra credits.} With \$450 (164 A100-hours) we would stop runs for real with fresh seeds on 59 of the 66 center experiments, at 4.15 videos each. With \$1,000 (365 hours) we would cover all 66 and prune at the $\tau=0.3$ guess, 2.9 videos each.
+\paragraph{With extra credits.} With \$450 (164 A100-hours) we would extend stopping for real to fresh seeds on 59 of the 66 center experiments, at 4.15 videos each. With \$1,000 (365 hours) we would cover all 66 and prune at the $\tau=0.3$ guess, 2.9 videos each.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

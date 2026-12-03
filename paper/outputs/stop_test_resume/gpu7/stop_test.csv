@@ -1,0 +1,2 @@
+scenario_id,seeds,first_second_seconds,judge_seconds_wall,judge_seconds_inside,judge_scores,kept_seed,kept_full_seconds,kept_first_chunk_seconds,same_as_main_run,gpu,mode,kept_resume_seconds,state_save_seconds
+0059_perspective-center_trimmed-duck-falls-in-box,0/1/2/3/4/5/6/7,1165.56/1083.89/1082.16/1084.98/1083.31/1082.05/1082.56/1083.22,1.74,1.67,-10.5784/1.2947/-2.4808/2.0151/-2.5669/1.0963/0.4213/0.5486,3,,1083.89,True,NVIDIA A100-PCIE-40GB,resume,1337.79,0.19/0.23/0.21/0.21/0.23/0.18/0.22/0.22

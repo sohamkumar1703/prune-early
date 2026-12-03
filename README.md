@@ -102,13 +102,13 @@ Then give it a prompt and an input video for MAGI-1 to continue. It makes the fi
 GPU=0 bash scripts/prune_magi.sh --prompt "A ball rolls off the table and falls to the floor." --prefix my_clip.mp4 --candidates 8 --keep 1 --out results
 ```
 
-The finished video is in `results/final/`, the first seconds in `results/first_second/`, and the judge's scores and timings in `results/result.json`. MAGI-1 cannot resume a stopped run, so the kept seed restarts from the beginning (same seed, same video), which costs about 4.6 full videos instead of 8.
+The finished video is in `results/final/`, the first seconds in `results/first_second/`, and the judge's scores and timings in `results/result.json`. Each candidate is paused after its first second, and the kept one continues from there (`scripts/magi_resume.py`), so 8 candidates with `--keep 1` cost about 4.15 full videos instead of 8.
 
 ## 5. Repository
 
 ```
 prune_early/       the judge, an installable Python library with the prune-early command
-scripts/           setup_magi.sh and prune_magi.sh, the method with MAGI-1 on a CUDA GPU
+scripts/           setup_magi.sh, prune_magi.sh (the method with MAGI-1 on a CUDA GPU) and magi_resume.py
 get_started/       notebooks 1 to 7, a guided tour from the benchmark to choosing and testing the judge
 figures/           images for this page
 paper/             what produced the paper's results

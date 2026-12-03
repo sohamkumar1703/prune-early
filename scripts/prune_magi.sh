@@ -4,8 +4,8 @@
 #
 #     GPU=0 bash scripts/prune_magi.sh --prompt "A ball rolls off the table." --prefix my_clip.mp4 --candidates 8 --keep 1
 #
-# With 8 candidates and keep 1 this costs about 4.6 full videos of GPU time instead of 8 for finishing every
-# candidate (the first second is 45% of a run, and the kept seed restarts because MAGI-1 cannot resume).
+# With 8 candidates and keep 1 this costs about 4.15 full videos of GPU time instead of 8 for finishing every
+# candidate (the first second is 45% of a run, and the kept seed resumes from it).
 set -euo pipefail
 source "$(dirname "$0")/paths.sh"
 source "$(conda info --base)/etc/profile.d/conda.sh"

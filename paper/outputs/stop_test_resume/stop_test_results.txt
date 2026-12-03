@@ -1,0 +1,18 @@
+0134_perspective-center_trimmed-paper-fall-water: kept seed 7 (main-run judge picked 6), Physics-IQ 61.3, same video as the main run: True
+    8 first seconds  146.8 min (each 18.4), judge 1.8 s, kept run resumed in 22.4 min (full run 40.2)
+    spent  169.2 min, all 8 finished  321.4 min, saved 47.3% (with resume 47.3%, against the main-run mean 47.0%)
+0155_perspective-center_trimmed-rolling-reflection: kept seed 2 (main-run judge picked 2), Physics-IQ 63.6, same video as the main run: True
+    8 first seconds  146.0 min (each 18.3), judge 1.6 s, kept run resumed in 22.4 min (full run 40.0)
+    spent  168.4 min, all 8 finished  319.9 min, saved 47.4% (with resume 47.4%, against the main-run mean 47.2%)
+0002_perspective-center_trimmed-ball-and-block-fall: kept seed 3 (main-run judge picked 3), Physics-IQ 65.0, same video as the main run: True
+    8 first seconds  146.8 min (each 18.4), judge 1.7 s, kept run resumed in 22.5 min (full run 39.7)
+    spent  169.3 min, all 8 finished  317.3 min, saved 46.6% (with resume 46.6%, against the main-run mean 47.0%)
+0059_perspective-center_trimmed-duck-falls-in-box: kept seed 3 (main-run judge picked 3), Physics-IQ 5.0, same video as the main run: True
+    8 first seconds  145.8 min (each 18.2), judge 1.7 s, kept run resumed in 22.3 min (full run 39.8)
+    spent  168.1 min, all 8 finished  318.4 min, saved 47.2% (with resume 47.2%, against the main-run mean 47.3%)
+
+All 4 scenarios, 11.25 A100-hours spent against 21.28 for all 8 finished.
+Observed saving 47.1%, resuming the kept run from its state at 1 s.
+With resume (first second of the kept run not repeated) 47.1%. Report projects 48%.
+Judge 1.7 s per scenario on average, 0.017% of the time spent.
+First second 18.3 min and full run 39.9 min on average (main-run logs, 18.0 and 39.9 min).
