@@ -1,0 +1,41 @@
+split,signals,chosen,gain,frozen_same_half
+0,1,"[('consensus_overlap', 1)]",3.130326576153531,6.215289236064105
+0,3,"[('consensus_overlap', 1), ('outside_past', 1), ('amount_first_half', -1)]",3.5960702758363516,6.215289236064105
+0,1,"[('consensus_corr', 1)]",0.9562114342857434,2.7096123111486223
+0,3,"[('consensus_corr', 1), ('consensus_overlap', 1), ('corr_with_past', -1)]",2.6108607954046246,2.7096123111486223
+1,1,"[('consensus_overlap', 1)]",2.840463856411777,5.477757635911687
+1,3,"[('consensus_overlap', 1), ('consensus_corr', 1), ('corr_with_past', -1)]",4.703693684693434,5.477757635911687
+1,1,"[('consensus_overlap', 1)]",3.010436522186162,3.4471439113010405
+1,3,"[('consensus_overlap', 1), ('outside_past', 1), ('area', 1)]",1.0817699345402132,3.4471439113010405
+2,1,"[('consensus_overlap', 1)]",2.160158833514058,2.4152168769563067
+2,3,"[('consensus_overlap', 1), ('consensus_corr', 1), ('overlap_with_past', -1)]",1.909255164891665,2.4152168769563067
+2,1,"[('consensus_overlap', 1)]",3.690741545083881,6.509684670256421
+2,3,"[('consensus_overlap', 1), ('outside_past', 1), ('consensus_corr', 1)]",3.879787710122948,6.509684670256421
+3,1,"[('consensus_overlap', 1)]",1.4563524184425116,4.393813676791896
+3,3,"[('consensus_overlap', 1), ('outside_past', 1), ('consensus_corr', 1)]",5.21990282590089,4.393813676791896
+3,1,"[('consensus_corr', 1)]",3.7662261068734724,4.531087870420832
+3,3,"[('consensus_corr', 1), ('consensus_overlap', 1), ('peak', 1)]",5.2883401836465715,4.531087870420832
+4,1,"[('consensus_overlap', 1)]",1.474088440490855,4.876847366323738
+4,3,"[('consensus_overlap', 1), ('amount', 1), ('area', 1)]",2.720908965952245,4.876847366323738
+4,1,"[('consensus_corr', 1)]",2.3939700282814633,4.0480541808889905
+4,3,"[('consensus_corr', 1), ('corr_with_past', -1), ('consensus_overlap', 1)]",3.8769181792147194,4.0480541808889905
+5,1,"[('consensus_overlap', 1)]",1.2925567254060284,5.52592974659196
+5,3,"[('consensus_overlap', 1), ('peak', 1), ('corr_with_past', -1)]",2.2343458467651938,5.52592974659196
+5,1,"[('consensus_corr', 1)]",4.101484838209234,3.398971800620767
+5,3,"[('consensus_corr', 1), ('overlap_with_past', -1), ('corr_with_past', 1)]",-1.0407421129730154,3.398971800620767
+6,1,"[('consensus_overlap', 1)]",4.223771297155057,2.227428085807865
+6,3,"[('consensus_overlap', 1), ('consensus_corr', 1), ('outside_past', 1)]",3.1054779884308785,2.227428085807865
+6,1,"[('consensus_overlap', 1)]",1.6271290814428825,6.697473461404863
+6,3,"[('consensus_overlap', 1), ('amount_first_half', 1), ('overlap_with_past', -1)]",2.8325617935083214,6.697473461404863
+7,1,"[('consensus_overlap', 1)]",5.272343907332351,5.210528949411808
+7,3,"[('consensus_overlap', 1), ('outside_past', 1), ('consensus_corr', 1)]",2.5968918126741842,5.210528949411808
+7,1,"[('consensus_overlap', 1)]",0.5785564712655882,3.71437259780092
+7,3,"[('consensus_overlap', 1), ('corr_with_past', -1), ('area', 1)]",3.9742075183075993,3.71437259780092
+8,1,"[('consensus_overlap', 1)]",4.15941134989146,3.752924877054985
+8,3,"[('consensus_overlap', 1), ('consensus_corr', 1), ('peak', 1)]",4.507585248159348,3.752924877054985
+8,1,"[('amount_first_half', 1)]",0.7094299030940757,5.171976670157744
+8,3,"[('amount_first_half', 1), ('overlap_with_past', -1), ('consensus_corr', 1)]",2.868856248375557,5.171976670157744
+9,1,"[('consensus_overlap', 1)]",2.503304724176456,3.547087751129866
+9,3,"[('consensus_overlap', 1), ('amount_first_half', 1), ('area', 1)]",0.8047794212564758,3.547087751129866
+9,1,"[('consensus_overlap', 1)]",3.3475956544214824,5.377813796082862
+9,3,"[('consensus_overlap', 1), ('outside_past', 1), ('overlap_with_past', -1)]",2.7761823591389687,5.377813796082862

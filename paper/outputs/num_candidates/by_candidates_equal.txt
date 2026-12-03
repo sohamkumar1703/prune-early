@@ -1,0 +1,10 @@
+Frozen judge on MAGI-1 4.5B by number of candidates, every N measured the same way: 200 random subsets of
+N of the 16 seeds (one for N = 16), the same subsets for every scenario. Gain = judge pick minus random pick,
+averaged over subsets. 95% CI resampling experiments. 66 center scenarios.
+
+  N     gain              95% CI   oracle gain   share
+  2    +1.35  [ +0.57,  +2.13]         +5.83     23%
+  4    +1.63  [ +0.72,  +2.52]        +10.18     16%
+  8    +2.48  [ +1.02,  +3.81]        +13.96     18%
+ 12    +2.79  [ +0.76,  +4.61]        +15.79     18%
+ 16    +3.29  [ +0.66,  +5.80]        +16.96     19%

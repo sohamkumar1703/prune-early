@@ -1,0 +1,16 @@
+Step 23: TRAJAN (Allen et al., ICML 2025, google-deepmind/tapnet) as an early judge. Written 2026-11-15 before any TRAJAN score exists.
+
+Input: the first generated second of each candidate (the same 24 frames the frozen judge sees), resized to 256x256.
+Tracks: BootsTAPIR v2 checkpoint, random query points (fixed seed 0 per video). TRAJAN track_autoencoder_ckpt,
+2048 support tracks, 2048 target tracks (or fewer if speed forces it; the count is fixed before 24B is scored and
+used for every set). Score per video: TRAJAN Average Jaccard (mean over thresholds 1, 2, 4, 8, 16 px), higher = better
+motion, as in the paper.
+
+Uses, in order:
+A. TRAJAN alone. Its direction (higher AJ = keep) is fixed by the paper, so nothing is tuned. Report the gain on
+   MAGI-1 24B (198 x 16) and on 4.5B center seeds 0-7 (main test) and 8-15, next to the frozen judge.
+B. TRAJAN as a 12th signal. Rerun the frozen recipe (robust z within scenario, greedy 3 by within-scenario rank
+   agreement on all of 24B) with the 11 pixel signals plus TRAJAN. Test on 4.5B seeds 0-7 (main) and 8-15.
+   If greedy does not pick TRAJAN, B equals the frozen judge and that is the result.
+Gain = pick minus mean of the N candidates; 95% CI resampling experiments. All numbers are reported whatever they show.
+prune_early/frozen_judge.py, frozen_judge.json and early_signals.py are not changed.

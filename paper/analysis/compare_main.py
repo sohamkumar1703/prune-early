@@ -1,0 +1,136 @@
+"""The main result (Table 1 and the pruning curve). Compares the frozen judge at 1 s with a random pick,
+the oracle and GeoPhys++, and compares pruning with best-of-M at equal GPU time.
+
+    python analysis/compare_main.py outputs/magi_4.5B/distill_4.5B_main
+
+Reads per_video_scores.csv, judge_scores.csv and geophys_scores.csv in that folder, and the chunk timings.
+Writes comparison.txt, curve.csv and curve.png there.
+Cost is counted in full videos. With f the share of a run spent on the first second, keeping K of N costs
+N*f + K*(1-f) if the kept candidates resume, and N*f + K if they restart.
+"""
+import csv
+import sys
+from itertools import combinations
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+PROJECT = Path(__file__).resolve().parent.parent
+N_BOOT = 10000
+
+
+def interval(values):
+    rng = np.random.default_rng(0)
+    boot = [values[rng.integers(0, len(values), len(values))].mean() for _ in range(N_BOOT)]
+    return np.percentile(boot, [2.5, 97.5])
+
+
+folder = Path(sys.argv[1])
+videos = PROJECT / "data/videos/distill_4.5B"
+true = pd.read_csv(folder / "per_video_scores.csv", index_col=0)
+judge = pd.read_csv(folder / "judge_scores.csv", index_col=0)
+geophys = pd.read_csv(folder / "geophys_scores.csv", index_col=0)
+scenarios = list(geophys.index)
+seeds = list(geophys.columns)
+true = true.loc[scenarios, seeds].to_numpy()
+judge = judge.loc[scenarios, seeds].to_numpy()
+fused = geophys.to_numpy()
+assert not np.isnan(true).any() and not np.isnan(judge).any()
+n, c = true.shape
+rows = np.arange(n)
+members_file = folder / "geophys_members.npy"
+members = np.load(members_file) if members_file.exists() else None
+
+
+def geophys_pick(scenario, survivors):
+    """GeoPhys++ among survivors only, as in notebook 03b. LOWER is better. Index into survivors."""
+    if members is None:
+        return int(np.argmin(fused[scenario, survivors]))
+    votes = members[:, scenario][:, survivors]
+    median = np.nanmedian(votes, axis=1, keepdims=True)
+    spread = 1.4826 * np.nanmedian(np.abs(votes - median), axis=1, keepdims=True) + 1e-9
+    return int(np.nan_to_num(np.clip((votes - median) / spread, -30, 30)).sum(0).argmin())
+
+
+seconds = []
+for path in videos.glob("gpu*/timing.csv"):
+    for row in csv.DictReader(open(path)):
+        if row["num_frames"] == "120" and row["scenario_id"] in scenarios and int(row["seed"]) in map(int, seeds):
+            seconds.append((float(row["seconds_when_each_chunk_ready"].split("/")[0]), float(row["seconds_total"])))
+seconds = np.array(seconds)
+f = seconds[:, 0].sum() / seconds[:, 1].sum()
+
+random_pick = true.mean(1)
+order = np.argsort(-judge, axis=1, kind="stable")
+judge_pick = true[rows, order[:, 0]]
+geophys_full = np.array([true[i, geophys_pick(i, np.arange(c))] for i in rows])
+oracle = true.max(1)
+
+
+def line(name, values):
+    gain = values - random_pick
+    low, high = interval(gain)
+    return f"{name:28s} {values.mean():6.2f}   gain {gain.mean():+.2f} [{low:+.2f}, {high:+.2f}]"
+
+
+same = (order[:, 0] == np.array([geophys_pick(i, np.arange(c)) for i in rows])).mean()
+gap = geophys_full - judge_pick
+low, high = interval(gap)
+lines = [f"{n} scenarios x {c} seeds | first chunk = {f:.3f} of a full video | members: {members is not None}",
+         f"random                       {random_pick.mean():6.2f}",
+         line("judge at 1 s", judge_pick), line("GeoPhys++ at 5 s", geophys_full),
+         f"oracle                       {oracle.mean():6.2f}",
+         f"GeoPhys++ minus judge        {gap.mean():+.2f} [{low:+.2f}, {high:+.2f}]",
+         f"same pick                    {same:.1%}"]
+
+
+def best_of(m):
+    """Expected GeoPhys++ pick among every subset of m full videos, per scenario."""
+    subsets = [list(s) for s in combinations(range(c), m)]
+    return np.array([np.mean([true[i, s[geophys_pick(i, np.array(s))]] for s in subsets]) for i in rows])
+
+
+full = {m: best_of(m) for m in range(1, c + 1)}
+
+
+def equal_compute(cost):
+    low_m = min(int(np.floor(cost)), c)
+    weight = cost - low_m
+    return full[low_m] if low_m == c else (1 - weight) * full[low_m] + weight * full[low_m + 1]
+
+
+curve = []
+for keep in range(1, c + 1):
+    survivors = order[:, :keep]
+    pruned = np.array([true[i, survivors[i, geophys_pick(i, survivors[i])]] for i in rows])
+    for mode, cost in (("resume", c * f + keep * (1 - f)), ("restart", c * f + keep)):
+        if cost > c:
+            continue
+        gain = pruned - equal_compute(cost)
+        low, high = interval(gain)
+        curve.append(dict(keep=keep, mode=mode, cost_full_videos=cost, saved=1 - cost / c, pruned=pruned.mean(),
+                          best_of_m=equal_compute(cost).mean(), gain=gain.mean(), low=low, high=high))
+curve = pd.DataFrame(curve)
+curve.to_csv(folder / "curve.csv", index=False)
+text = "\n".join(lines) + "\n\n" + curve.round(3).to_string(index=False) + "\n"
+(folder / "comparison.txt").write_text(text)
+print(text)
+
+plt.rcParams.update({"font.size": 8})          # drawn at column width, so the text prints at its true size
+fig, axis = plt.subplots(figsize=(3.4, 2.5))
+part = curve[curve["mode"] == "resume"]            # the figure shows survivors that keep running (restart is in curve.csv)
+axis.plot(part.cost_full_videos, part.pruned, "-o", ms=4, label="Prune at 1 s")
+axis.plot(range(1, c + 1), [full[m].mean() for m in range(1, c + 1)], "-s", ms=4, color="gray", label="Best-of-M (GeoPhys++)")
+baseline = folder / "judge_baseline.txt"       # best-of-M picked by our own judge, written by analysis/judge_baseline.py
+if baseline.exists():
+    ours = [float(v.split()[1]) for v in baseline.read_text().split("\n")[0].split(": ")[1].split(", ")]
+    axis.plot(range(1, c + 1), ours, "--^", ms=4, color="tab:orange", label="Best-of-M (our judge)")
+axis.axhline(oracle.mean(), color="gray", ls=":", label="Oracle")
+axis.set_xlabel("GPU compute (full videos)")
+axis.set_ylabel("Physics-IQ score of the pick")
+axis.spines[["top", "right"]].set_visible(False)
+axis.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0, 0.88))
+fig.tight_layout()
+fig.savefig(folder / "curve.png", dpi=300)

@@ -1,0 +1,7 @@
+GeoPhys++ on MAGI-1 4.5B, 66 center scenarios x 8 candidates. The first-second row cuts the feature stores
+to 12 frames, as on 24B. Gain = pick minus random pick, 95% CI resampling experiments.
+
+random pick              44.51
+GeoPhys++, first 1 s    pick  45.29   gain +0.79 [-1.92, +3.51]
+GeoPhys++, whole 5 s    pick  46.00   gain +1.50 [-0.92, +3.90]
+oracle                   58.76

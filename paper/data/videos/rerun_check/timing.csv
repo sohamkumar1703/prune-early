@@ -1,0 +1,4 @@
+scenario_id,seed,num_frames,frames_made,frames_per_chunk,seconds_total,seconds_when_each_chunk_ready,gpus
+0002_perspective-center_trimmed-ball-and-block-fall,5,120,120,24/24/24/24/24,2557.49,1189.89/1719.6/2113.2/2386.97/2557.49,1
+0011_perspective-center_trimmed-ball-hits-nothing,5,120,120,24/24/24/24/24,2492.56,1121.86/1655.34/2048.42/2321.58/2492.56,1
+0047_perspective-center_trimmed-domino-in-juice,5,120,120,24/24/24/24/24,2493.91,1122.65/1656.87/2050.26/2323.51/2493.91,1

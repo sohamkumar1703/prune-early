@@ -1,0 +1,13 @@
+Step 12 test rule, written 2026-11-04 before generating any of these videos.
+
+Question: does the frozen judge's gain keep growing beyond 8 candidates on MAGI-1 4.5B, and does it match the
+24B setup (16 candidates per scenario)?
+Videos: MAGI-1 4.5B-distill, the 66 center scenarios, seeds 8-15, same settings and inputs as the step 5 main run
+  (gen/run_johnson.sh, magi_4.5B_distill_1gpu.json, data/step5_inputs). Seeds 8-11 are made first on every GPU.
+  Together with seeds 0-7 from step 5 this gives 66 scenarios x 16 candidates.
+Judge: prune_early/frozen_judge.py and frozen_judge.json, unchanged, on the first second.
+Scores: gen/evaluate_candidates.py (official Physics-IQ Verified scorer).
+Main number: judge pick minus random pick with all 16 candidates, 95% CI resampling experiments.
+Also reported: gain by number of candidates (2, 4, 8, 12, 16, from fixed seed subsets 0-1, 0-3, 0-7, 0-11, 0-15),
+  the 12-candidate result if generation stops after seeds 8-11, and the measured first-second share of GPU time.
+The result is reported whatever it shows. Nothing is tuned on these videos.

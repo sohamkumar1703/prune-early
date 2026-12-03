@@ -1,0 +1,7 @@
+V-JEPA 2 surprise (mean prediction error, lowest is picked) on MAGI-1 4.5B, 66 center scenarios x 8 candidates.
+Same code and settings as on 24B, not tuned. Gain = pick minus random pick, 95% CI.
+
+random pick            44.51
+surprise, first 1 s   pick  43.99   gain -0.52 [-3.41, +2.39]
+surprise, whole 5 s   pick  44.49   gain -0.01 [-2.97, +3.00]
+oracle                 58.76

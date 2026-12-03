@@ -1,0 +1,8 @@
+Frozen judge time, 66 scenarios x 8 first-second clips (24 frames, 1280 x 720), laptop CPU (Apple M5), no GPU.
+per scenario: mean 1.39 s, median 1.39 s, max 1.57 s
+
+Per scenario, 8 candidates, keep 1 (MAGI-1 4.5B, A100 minutes from outputs/compute_hours.txt):
+  all 8 finished                319.2 A100-min
+  stop 7 at 1 s, finish 1       165.9 A100-min + judge 1.4 s on CPU
+  saved                         153.3 A100-min (48.0%), judge = 0.014% of what is spent
+  over the 66 center scenarios  168.6 A100-hours saved

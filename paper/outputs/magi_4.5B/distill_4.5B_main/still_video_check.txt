@@ -1,0 +1,16 @@
+Still-video check, MAGI-1 4.5B, 66 center scenarios x 8 candidates, motion = first-second moving fraction.
+
+judge                    Spearman w/ motion  picks stillest  pick motion/mean    gain
+V-JEPA 2 surprise, 1 s                -0.18             42%              0.70   -0.52
+VideoScore2, 1 s                      -0.10             27%              0.73   -0.06
+GeoPhys++, 1 s                        -0.48             44%              0.58   +0.79
+GeoPhys++, full 5 s                   -0.10             32%              0.90   +1.50
+TRAJAN, 1 s                           -0.60             59%              0.31   -3.79
+Proprio-style, 1 s                    -0.57             53%              0.42   -0.13
+Most motion (area)                    +0.79             11%              1.82   +1.95
+Consensus overlap                     +0.24             14%              1.00   +3.08
+Consensus correlation                 +0.13             14%              0.96   +3.36
+Our judge                             +0.44              9%              1.10   +4.46
+Oracle (true score)                   +0.15             23%              1.04  +14.26
+
+always the least-moving candidate: gain -3.39

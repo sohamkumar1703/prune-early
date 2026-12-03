@@ -1,0 +1,388 @@
+\documentclass[twocolumn,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{10x23project}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,decorations.pathreplacing}
+\usepackage{booktabs}
+\usepackage{capt-of}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black}
+\definecolor{keep}{HTML}{2A6FB0}
+\definecolor{first}{HTML}{E0882D}
+\definecolor{pruned}{HTML}{D5D8DC}
+% to fill in by the team before submitting (hours are not in any log)
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+
+\begin{document}
+
+\title{Prune Early: Judging Physics from the First Second\\of Autoregressive Video Generation\\[2pt]\large Final Report}
+\author{Soham Kumar \& Shreenidhi Sathyanarayanan \& Aniruddha Mukherjee\\
+\texttt{sohamk@andrew.cmu.edu}, \texttt{shreenis@andrew.cmu.edu}, \texttt{anirudd2@andrew.cmu.edu}\\
+10-x23 Generative AI Course Project}
+\date{}
+\maketitle
+
+\linenumbers
+
+\section{Introduction}
+
+Video generators are now used to simulate the real world and to make training data for robots. For that use the physics in a video has to be right, and it often is wrong. Objects fall too slowly, pass through each other or never move.
+
+Best-of-$N$ is a simple fix. The generator makes $N$ versions of the same video, and a verifier keeps the most realistic one. On the released MAGI-1 24B videos of the GeoPhys study~\citep{geophys}, an oracle that picks the best of 16 versions scores 65 on Physics-IQ against 51 for a random one, so selection has a lot of room.
+
+The cost is the problem. Verifiers score finished videos, so all $N$ versions are generated to the end. One 5\,s video from MAGI-1 4.5B~\citep{magi1} takes 39.9 GPU-minutes on an A100, so best-of-16 costs over 10 GPU-hours per clip. MAGI-1 generates one chunk at a time, and its first second is ready after 18.0 minutes. A judge that decides at that point could stop the weak versions and finish only the best (Figure~\ref{fig:overview}).
+
+We built such a judge. It trains no network and rests on one bet. All versions continue the same real video, so motion that many of them share is more likely to be right, while errors such as flicker differ between seeds.
+
+We chose the judge on the public 24B videos, froze it, and tested it on 2,112 new MAGI-1 4.5B videos we generated for Physics-IQ Verified~\citep{physiqverified}. From the first second its pick gains $+4.46$ points over a random pick on the center camera with seeds 0 to 7, $+2.48$ on average over random sets of 8 of our 16 seeds, and $+3.82$ over all three cameras. Stopping the other 7 of 8 saves 48\% of the GPU time and still beats best-of-$M$ at the same cost. Judging MAGI-1's rough guess of the first second keeps a gain of $+3.55$ and saves 64\%.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=3pt,minimum height=0.85cm},
+  arr/.style={-{Stealth[length=4pt]},thick},
+  lab/.style={anchor=north,font=\scriptsize,inner sep=1pt,align=center}]
+  % top row: candidates, stopped after the first second
+  \node[box,text width=1.7cm] (real) at (0.9,1.0) {Real video up to the switch point};
+  \foreach \y/\lab/\kept in {1.75/1/1,1.15/2/0,0.55/3/0,-0.05/$N$/0}{
+    \node[anchor=east] at (3.35,\y) {seed \lab};
+    \fill[first] (3.4,\y-0.22) rectangle (5.6,\y+0.22);
+    \ifnum\kept=1 \fill[keep] (5.6,\y-0.22) rectangle (16.6,\y+0.22); \node[white] at (11.1,\y) {\textbf{finished}};
+    \else \fill[pruned] (5.6,\y-0.22) rectangle (16.6,\y+0.22); \node at (11.1,\y) {stopped}; \fi
+  }
+  \draw[arr] (real.east) -- (2.3,1.0);
+  \draw[densely dashed,thick] (5.6,-0.4) -- (5.6,2.0);
+  \node[anchor=south,align=center,font=\small] at (4.45,2.0) {first 1\,s, 24 frames\\45\% of a run};
+  \node[anchor=south,font=\small] at (11.1,2.0) {seconds 2 to 5, frames 25 to 120};
+  % bottom row: how the judge reads the first second of each candidate
+  \foreach \i/\f/\l in {0/frame4/{First 1\,s\\(frame 4)},1/blur/{1. Gray\\and blur},2/background/{2. Back-\\ground},3/diff/{Difference\\from bg},4/threshold/{3. Thres-\\hold},5/clean/{4. Open,\\close},6/pooled/{5. Pool to\\$18{\times}32$}}{
+    \node[inner sep=0,anchor=west] (n\i) at (\i*1.6,-1.75) {\includegraphics[width=1.25cm]{fig/\f.png}};
+    \node[lab] at (n\i.south) {\l};
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,5}{\draw[arr] (n\i.east) -- (n\j.west);}
+  \node[inner sep=0,anchor=west] (a) at (11.35,-1.42) {\includegraphics[width=0.95cm]{fig/area.png}};
+  \node[inner sep=0,anchor=west] (m) at (11.35,-2.08) {\includegraphics[width=0.95cm]{fig/motion.png}};
+  \node[anchor=west,font=\scriptsize,align=left] (al) at (a.east) {6a. Area\\mask};
+  \node[anchor=west,font=\scriptsize,align=left] (ml) at (m.east) {6b. Motion\\map};
+  \draw[arr] (n6.east) -- (a.west); \draw[arr] (n6.east) -- (m.west);
+  \node[box,text width=2.1cm,fill=keep!15] (k) at (15.45,-1.75) {Area, overlap and correlation added, keep the top $K$};
+  \draw[arr] (13.65,-1.75) -- (k.west);
+  \draw[first,thick,decorate,decoration={brace,amplitude=4pt,mirror}] (3.4,-0.33) -- (5.6,-0.33);
+  \draw[arr,first] (4.5,-0.5) .. controls (4.5,-0.95) and (1.4,-0.55) .. (n0.north);
+  \node[first,font=\scriptsize\itshape,anchor=west] at (4.65,-0.78) {the first 24 frames of every seed};
+  \draw[arr,keep] (k.north) -- (15.45,-0.3);
+\end{tikzpicture}
+\caption{\textbf{Overview.} Each of $N$ candidates is a full 5\,s MAGI-1 run with its own seed. After the first second (orange) the judge turns each candidate into Physics-IQ motion masks (steps 1 to 4, shown on a real 4.5B candidate), pools them to a grid and sums the first second into an area mask and a motion map. It scores how much moves and how well the motion agrees with the other candidates, and keeps the top $K$. Only those finish (blue). The others stop, which saves their remaining GPU time.}
+\label{fig:overview}
+\end{figure*}
+
+\section{Dataset and Task}
+
+\paragraph{Data.} Physics-IQ Verified~\citep{physiq,physiqverified} has 66 real physics experiments, each filmed from 3 cameras (198 scenarios), in five categories. A model sees the real video up to a switch point and continues it for 5\,s. We use its public \href{https://huggingface.co/datasets/Anates-Labs-Research/Physics-IQ-Verified}{Hugging Face release} and official scorer. Every experiment has a second real recording, so each generated video gets an objective physics score to test a judge against.
+
+\paragraph{Model.} MAGI-1~\citep{magi1} is an autoregressive video model that denoises a video in 24-frame chunks, in order, each conditioned on the earlier ones. This order is what makes early stopping possible. MAGI-1 comes in two sizes, so we choose a judge on one and test it on the other. For choosing we use the GeoPhys release~\citep{geophys}, 16 MAGI-1 24B candidates for each of the 198 scenarios, with the per-video Physics-IQ scores released with them.
+
+\paragraph{Test videos.} We generated our own candidates with MAGI-1 4.5B-distill from the real video before the switch point and the benchmark's text prompt. The test set has 16 seeds for the center camera of all 66 experiments and 8 seeds for the 132 left and right scenarios, 2,112 videos.
+
+\paragraph{Task.} For each scenario a generator produces $N$ candidates $x_1,\dots,x_N$, one chunk of about 1\,s at a time. A judge scores each candidate from its first $t$ seconds, $s(x_i^{1:t})$, with $t=1$\,s by default, and keeps the $K$ highest. With $K=1$ this picks the final video. With $K>1$ the survivors are finished and a full-video verifier picks among them.
+
+\paragraph{Metrics.} \emph{Quality} is the official Physics-IQ Verified score of the kept video. It compares where things move in the generated continuation and in a second real recording, using three motion-mask measures and a pixel error, scaled so that the second real recording scores 100. \emph{Gain} is the quality of the pick minus the mean quality of all $N$ candidates, the expected quality of a random pick. We give 95\% bootstrap intervals that resample whole experiments. \emph{Saved} is the share of GPU time that pruning avoids.
+
+\section{Related Work}
+
+\paragraph{Physics evaluation.} Physics-IQ~\citep{physiq} scores a continuation against a second real recording using motion masks from background subtraction, and Physics-IQ Verified~\citep{physiqverified} cleans its prompts and ground truth. Our judge reuses these motion masks, but compares candidates with each other instead of with the real future, which a judge never sees.
+
+\paragraph{Physics verifiers.} Several verifiers rank finished videos for physics. WMReward~\citep{wmreward} uses the prediction error of V-JEPA~2~\citep{vjepa2} as a reward to search and steer denoising. GeoPhys~\citep{geophys} reads geometric properties of image-encoder embeddings along a video and fuses 28 of them into GeoPhys++. Proprio~\citep{proprio} scores physics from the generator's own flow residual. VideoScore2~\citep{videoscore2} is a learned judge that also rates physical consistency, and TRAJAN~\citep{trajan} scores how well an autoencoder rebuilds a video's point tracks. All of them need the finished video, which is the cost we want to cut.
+
+\paragraph{Simple signals.} VBench~\citep{vbench} rates the amount of motion as one quality dimension, and self-consistency~\citep{selfconsistency} picks the answer most samples agree on. Our judge combines both ideas, the amount of motion and agreement between seeds.
+
+\paragraph{Search during generation.} Video-T1~\citep{videot1} prunes branches during autoregressive text-to-video generation with general-purpose verifiers, and Stream-T1~\citep{streamt1} prunes chunk candidates in streaming generation with aesthetic and coherence scores. Temporal Backtracking Search~\citep{tbs} restarts from verified prefixes. Their verifiers read looks and prompt fit, and we ask the same question for physics, also on Wan~2.2~\citep{wan} and Cosmos3~\citep{cosmos3}.
+
+\section{Methods}\label{sec:methods}
+
+Figure~\ref{fig:overview} shows the whole method. The top row is the generation of $N$ candidates and where they stop, and the bottom row is the judge, from motion masks to the choice of which runs to finish.
+
+\paragraph{Generation.} Each candidate is a full 5\,s MAGI-1 4.5B-distill run with its own seed, 120 frames at $1280\times 720$ and 24\,fps with 64 denoising steps, on one NVIDIA A100 40\,GB GPU. A run must be set up for 5\,s from the start, because MAGI-1's initial noise depends on the requested length, so an early stop ends that same run after its first chunk.
+
+\paragraph{Motion maps.} For the first 24 frames of a candidate we compute the Physics-IQ motion mask at $480\times 270$ and pool it to an $18\times 32$ grid holding the fraction of moving pixels, which absorbs small spatial jitter. For candidate $i$, $m_i$ sums this grid over frames, which captures total motion and tolerates small timing offsets. $A_i$ marks the cells where more than 10\% of pixels move in some frame, which filters out background shimmer. Figure~\ref{fig:overview} shows each step on a real candidate.
+
+\paragraph{Early judge.} From these maps we compute a pool of 11 pixel-motion signals, covering how much and when a candidate moves, how its motion relates to the real past, and how it agrees with the other candidates. Each signal is rescaled among the $N$ candidates as $(x-\mathrm{median})/(1.4826\cdot\mathrm{MAD})$, clipped to $\pm 30$. We add signals greedily, each time the one, in either direction, that most raises the mean within-scenario Spearman correlation between the sum and the true scores. The judge's score is the sum of the chosen signals, and the code was frozen right after choosing.
+
+\paragraph{Signals for MAGI-1.} On the 24B videos the search stopped at three signals. \emph{Area} is $|A_i|/576$, how much of the frame moves. \emph{Consensus overlap} is the mean over the other candidates $j$ of $|A_i\cap A_j|/|A_i\cup A_j|$, and \emph{consensus correlation} is the mean over $j$ of the correlation between $m_i$ and $m_j$. The two consensus signals carry our main idea, that candidates continuing the same real video should agree on its physics.
+
+\paragraph{Baselines.} A random pick is the main baseline and an oracle that picks with the true score is the ceiling. The simplest early judges use one signal each, \emph{moving area} (as in VBench), which also rewards flicker, or one consensus signal. Stronger baselines are the published verifiers applied to the first second. GeoPhys++ also judges the full 5\,s. V-JEPA~2 surprise picks the lowest prediction error, VideoScore2 the highest physics score, TRAJAN the best-rebuilt tracks, and Proprio the lowest flow residual. We implemented Proprio from its paper, for 4.5B only. For pruning, the baseline is best-of-$M$ at equal compute.
+
+\paragraph{Pruning cost.} We ran every candidate to the end and logged when each chunk was ready, decoding included. Pruning then costs all $N$ candidates up to the first second plus the rest of the $K$ kept, $N f + K(1-f)$ full videos, where $f=0.451$ is the measured share of a run spent on the first second.
+
+\paragraph{Earlier guesses.} MAGI-1 finishes its first chunk in four stages of 16 steps, and after each stage it holds a guess of the clean chunk, $\hat{x}_0 = x + v(1-\tau)$, at noise level $\tau=0.02$, 0.10, 0.30 and 1. We hook MAGI-1's sampler to decode each guess during a real run and log when it is ready, then apply the frozen judge to the guesses unchanged.
+
+\section{Experiments}
+
+We ask six questions, Q1 to Q6. Each has its own subsection below, with its results and their discussion together. Each test rule was written down before its videos were scored.
+
+\paragraph{Hardware and timing.} Generation ran on A100 40\,GB GPUs of a department server, one GPU per video. A full video takes 39.9 minutes and its first second 18.0, means over 528 runs. Scoring, the judge and all analysis ran on a laptop.
+
+\paragraph{Pilot.} A 36-video pilot (3 experiments, 3 cameras, 4 seeds) tested the pipeline end to end before the main run.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& \textbf{24B (dev)} & \textbf{4.5B (test)} & \textbf{Motion} \\
+Pick & 16 cand. & 8 cand. & corr. \\
+\midrule
+TRAJAN & 49.92 & 40.71 & $-0.60$ \\
+V-JEPA~2 surprise & 49.68 & 43.99 & $-0.18$ \\
+Proprio & -- & 44.38 & $-0.57$ \\
+VideoScore2 & 49.38 & 44.45 & $-0.10$ \\
+Random & 50.71 & 44.51 & -- \\
+GeoPhys++ & 50.23 & 45.29 & $-0.48$ \\
+Moving area & 51.29 & 46.26 & $+0.79$ \\
+Consensus overlap & 52.51 & 47.44 & $+0.24$ \\
+Consensus correlation & 52.60 & 47.87 & $+0.13$ \\
+\textbf{Our judge} & 53.48 & \textbf{48.97} & $+0.44$ \\
+Oracle & 65.13 & 58.76 & $+0.15$ \\
+\bottomrule
+\end{tabular}
+\caption{Quality of the pick at 1\,s, center camera of 4.5B, graded with the official Physics-IQ Verified scorer. On the full 5\,s GeoPhys++ scores 59.79 on 24B and 46.00 on 4.5B. \emph{Motion corr.} is the within-scenario Spearman correlation of a judge's score with first-second motion on 4.5B. Proprio needs the generator, so it ran on 4.5B only.}
+\label{tab:main}
+\end{table}
+
+\subsection*{Q1. Does the first-second judge beat a random pick and the published verifiers?}
+
+\paragraph{Judging at 1\,s.} On 4.5B the frozen judge's pick scores 48.97, against 44.51 for a random pick and 58.76 for the oracle (Table~\ref{tab:main}), a gain of $+4.46$ ($+2.49$ to $+6.61$) for seeds 0 to 7, a favourable set (Q2). The judge had seen these 66 experiments on 24B, so over 10 random splits we also chose signals on 24B for half of them and tested on 4.5B for the other half, gaining $+4.05$ ($+2.26$ to $+5.93$).
+
+\paragraph{Why consensus works.} Each consensus signal alone beats moving area, and the sum of all three does best. A likely reason is that errors such as flicker or a frozen object differ between seeds, so motion that the seeds share is more often right. Consensus also does not simply favour still videos (Table~\ref{tab:main}, last column), and always picking the stillest candidate loses 3.39 points.
+
+\paragraph{Published verifiers at 1\,s.} All five verifiers stay at or below a random pick at 1\,s (Table~\ref{tab:main}). The three that prefer still candidates, TRAJAN, Proprio and GeoPhys++, have the most negative motion correlation. TRAJAN, for example, picks the stillest candidate in 59\% of scenarios, since a still video has tracks that are easy to rebuild. Even GeoPhys++ on the full video (46.00) scores below our 1\,s pick, by 2.96 ($-0.26$ to $+6.29$). The verifiers judge looks or whole-video motion, which one second barely shows.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Category} & \textbf{Exp.} & $K{=}1$ & $K{=}2$ & \textbf{Oracle} \\
+\midrule
+Solid mechanics & 38 & $+3.81$ & $+4.24$ & $+13.93$ \\
+Fluid dynamics & 15 & $+3.72$ & $+5.79$ & $+15.90$ \\
+Optics & 8 & $+4.55$ & $+2.38$ & $+8.69$ \\
+Thermodynamics & 3 & $+12.44$ & $+12.44$ & $+22.34$ \\
+Magnetism & 2 & $+10.24$ & $+18.36$ & $+18.36$ \\
+\midrule
+All & 66 & $+4.46$ & $+5.17$ & $+14.26$ \\
+\bottomrule
+\end{tabular}
+\caption{Gain over a random pick by physics category on 4.5B, 8 candidates (seeds 0 to 7), keeping the judge's top $K$. For $K{=}2$ GeoPhys++ picks between the two.}
+\label{tab:cat}
+\end{table}
+
+\paragraph{Physics categories.} The gain is positive in every category (Table~\ref{tab:cat}), with intervals above zero for solid mechanics and optics. The judge reads only where things move, not what moves, so one judge serves all categories without category-specific features. Figure~\ref{fig:examples} in the appendix shows two picks and a failure, where the judge picks the worst of 8.
+
+\paragraph{How late to judge.} With the same recipe applied to more of the video, the gain falls from $+4.46$ at 1\,s to $+1.98$ at 5\,s. Later seconds add motion that the seeds no longer share, so agreement becomes a weaker signal as the video goes on.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$N$ & \textbf{Gain (95\% CI)} & \textbf{Seeds 0..$N{-}1$} & \textbf{Oracle} \\
+\midrule
+2 & $+1.35$ ($+0.57$, $+2.13$) & $+1.69$ & $+5.83$ \\
+4 & $+1.63$ ($+0.72$, $+2.52$) & $+1.86$ & $+10.18$ \\
+8 & $+2.48$ ($+1.02$, $+3.81$) & $+4.46$ & $+13.96$ \\
+12 & $+2.79$ ($+0.76$, $+4.61$) & $+3.52$ & $+15.79$ \\
+16 & $+3.29$ ($+0.66$, $+5.80$) & $+3.29$ & $+16.96$ \\
+\bottomrule
+\end{tabular}
+\caption{Gain by number of candidates on 4.5B, averaged over 200 random sets of $N$ of the 16 seeds, with the judge rerun inside each set. One fixed set, seeds 0 to $N-1$, is shown for comparison.}
+\label{tab:n}
+\end{table}
+
+\subsection*{Q2. How does the gain depend on the number of candidates?}
+
+\paragraph{Number of candidates.} With seeds 0 to $N-1$ the gain seemed to peak at 8 while the oracle kept growing. A midway reviewer asked whether this came from which seeds we used, so we drew 200 random sets of $N$ of the 16 seeds and reran the frozen judge inside each set. The gain then rises steadily, from $+1.35$ at 2 to $+3.29$ at 16, with every interval above zero (Table~\ref{tab:n}). The peak came from seeds 0 to 7, not from a limit of the judge. The typical gain with 8 is $+2.48$, so the other 8-candidate tables, which use seeds 0 to 7, are likely high, though every method in them sees the same seeds.
+
+\paragraph{Why more candidates help.} A candidate's consensus is its average agreement with the other $N-1$, so it becomes less noisy as $N$ grows. With 2 candidates both get the same consensus values and only area decides, which is why $N=2$ is weakest. From $N=4$ on the judge captures a steady 16 to 19\% of the oracle's headroom, so the choice of $N$ is a trade between gain and compute.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{curve.png}
+\caption{Quality against GPU compute in full videos (4.5B, 8 candidates). Pruning keeps the judge's top $K$ at 1\,s, then GeoPhys++ picks. Best-of-$M$ picks among $M$ full videos.}
+\label{fig:curve}
+\vspace{6pt}
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
+\midrule
+1 & 4.15 & 48\% & 48.97 & $+4.46$ \\
+2 & 4.70 & 41\% & 49.67 & $+5.17$ \\
+4 & 5.80 & 27\% & 49.50 & $+5.00$ \\
+8 & 8.00 & 0\% & 46.00 & $+1.50$ \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Keeping the judge's top $K$ of 8 at 1\,s, with GeoPhys++ picking the final one. \emph{Cost} is in full videos.}
+\label{tab:k}
+\end{figure}
+
+\subsection*{Q3. Does pruning beat best-of-$M$ at equal compute?}
+
+\paragraph{Pruning against best-of-$M$.} Best-of-$M$ averages over all subsets of $M$ candidates, interpolated between whole $M$. Pruning scores above GeoPhys++ best-of-$M$ at every budget from 4.15 to 7 videos, and above best-of-$M$ picked by our own judge up to 6.35 (Figure~\ref{fig:curve}). Keeping 1 of 8 costs 4.15 full videos, saving 48\% (Table~\ref{tab:k}), and gains $+1.87$ ($+0.47$ to $+3.36$) over our judge's best-of-$M$ at that budget. Starting 8 and stopping early gives more options than finishing about 4.
+
+\paragraph{Keeping two.} Keeping 2 and letting GeoPhys++ choose gives the highest quality, a gain of $+5.17$, and still saves 41\%. The early judge removes clear failures, and the full-video verifier separates the two that remain. Costs come from complete runs, and same-seed reruns gave byte-identical videos, so a kept candidate can be finished exactly as it would have been.
+
+\paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU (\path{analysis/judge_time.py}, all 66 experiments), against 166 A100-minutes spent when keeping 1 of 8. With the judge included the saving stays at 48\%, 169 A100-hours over the 66 experiments. It is a saving in GPU time. With one GPU per candidate the kept run still ends after 39.9 minutes, but the other 7 GPUs are free after 18.
+
+\subsection*{Q4. Does the recipe carry to other model families?}
+
+\paragraph{Other families.} \href{https://huggingface.co/datasets/yongyizang/physicsiq-candidates}{Public candidates} of Wan~2.2 (A14B and 5B, 16 each) and Cosmos3 (32B and 8B, 4 each) denoise whole clips, so they test selection, not saving. The frozen signals lose on Wan, $-3.95$ (5B) and $-2.18$ (A14B). The recipe does transfer. With signals reselected on the larger model by the same greedy search, the smaller one gains $+2.60$ ($+0.87$ to $+4.57$) for Wan~2.2 and $+0.78$ ($-0.46$ to $+2.05$) for Cosmos3.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$\tau$ & \textbf{Share} & \textbf{Saved} & \textbf{Gain} & \textbf{Agree} \\
+\midrule
+0.02 & 4\% & 84\% & $+3.02$ & 0.41 \\
+0.10 & 13\% & 76\% & $+4.17$ & 0.61 \\
+0.30 & 27\% & 64\% & $+3.55$ & 0.73 \\
+1.00 & 45\% & 48\% & $+4.46$ & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{The frozen judge on MAGI-1's guess of the first second at noise level $\tau$, 4.5B, 8 candidates. \emph{Share} is when the guess is ready as a share of a full run, \emph{Agree} how often the pick matches the $\tau=1$ pick.}
+\label{tab:preview}
+\end{table}
+
+\subsection*{Q5. Can the judge decide before the first second is finished?}
+
+\paragraph{Deciding before 1\,s.} We decoded the guesses for 1,584 runs (66 experiments, 8 seeds, 3 levels). At $\tau=0.3$, our pre-registered main number, the guess is ready at 27\% of a run and the judge gains $+3.55$ ($+1.49$ to $+5.62$), close to $+4.46$ at 1\,s (Table~\ref{tab:preview}). Pruning there saves 64\% instead of 48\%. Even the first guess, at 4\% of a run, gains $+3.02$ ($+1.05$ to $+5.03$) and would save 84\%.
+
+\paragraph{Why rough guesses suffice.} Early picks match the 1\,s pick in only 41\% to 73\% of scenarios, yet they gain nearly as much. The judge reads where things move, which a blurry guess already shows.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{View} & \textbf{Rand.} & \textbf{Judge} & \textbf{Oracle} & \textbf{Gain (95\% CI)} \\
+\midrule
+Left & 44.01 & 46.25 & 57.24 & $+2.25$ ($+0.31$, $+4.31$) \\
+Center & 44.51 & 48.97 & 58.76 & $+4.46$ ($+2.49$, $+6.61$) \\
+Right & 46.53 & 51.29 & 59.68 & $+4.76$ ($+2.90$, $+6.83$) \\
+\midrule
+All 3 & 45.01 & 48.84 & 58.56 & $+3.82$ ($+2.45$, $+5.24$) \\
+\bottomrule
+\end{tabular}
+\caption{The frozen judge on each camera view of 4.5B, 8 candidates, 66 experiments per view.}
+\label{tab:views}
+\end{table}
+
+\subsection*{Q6. Does it hold on the side cameras?}
+
+\paragraph{Side cameras.} We generated 8 candidates for all 132 left and right scenarios and applied the frozen judge unchanged. It gains on every view, with every interval above zero (Table~\ref{tab:views}). Over the full benchmark, all 198 scenarios, the gain is $+3.82$ ($+2.45$ to $+5.24$). The judge never sees which camera it is on, and its signals are relative among candidates of the same scenario, so a new viewpoint changes nothing.
+
+\section{Code Overview}
+
+\path{prune_early/} holds the judge as an installable library, \path{scripts/} runs it with MAGI-1, and \path{paper/} holds the GPU scripts that made our videos (\path{generation/}) and the scripts that score them and build every table (\path{analysis/}). Line numbers refer to the uploaded code. The repository README maps every number in this report to the script and output file that produce it.
+
+\paragraph{The judge (ours).} \path{prune_early/early_signals.py} lines 68--91 build the motion grid and lines 120--149 the pool of 11 signals. In \path{prune_early/frozen_judge.py}, lines 36--49 compute the three signals, 52--57 the rescaling and 60--72 the score and top-$K$ choice, with settings in \path{frozen_judge.json}, unchanged since October~28.
+
+\paragraph{Generation (ours, around MAGI-1).} \path{generation/generate.py} lines 52--81 run one candidate and log when each chunk is ready, \path{generation/generate_preview.py} lines 46--69 decode the guesses $\hat{x}_0$, and \path{generation/proprio_magi.py} lines 43--113 implement Proprio.
+
+\paragraph{Evaluation (ours).} \path{analysis/evaluate_candidates.py} lines 53--93 run the official Physics-IQ scorer on every candidate, and \path{analysis/compare_main.py} lines 89--110 compute best-of-$M$ and the pruning curve. Every table has its own script, listed in the README.
+
+\paragraph{External code.} We use, without changes, the \href{https://github.com/google-deepmind/physics-IQ-benchmark}{Physics-IQ scorer}, \href{https://github.com/SandAI-org/MAGI-1}{MAGI-1}, \href{https://github.com/ChristianInterno/GeoPhys}{GeoPhys} (GeoPhys++), V-JEPA~2, VideoScore2 and \href{https://github.com/google-deepmind/tapnet}{TAPNet} (TRAJAN, whose demo code is copied in \path{generation/trajan_score.py} lines 39--51).
+
+\section{Timeline, Human Work, \& AI Use}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Stage (hours)} & \textbf{SK} & \textbf{SS} & \textbf{AM} \\
+\midrule
+Reading papers, datasets & \tbd{?} & \tbd{?} & \tbd{?} \\
+Reading code and docs & \tbd{?} & \tbd{?} & \tbd{?} \\
+Setting up MAGI-1, scorers & \tbd{?} & \tbd{?} & \tbd{?} \\
+Writing new code & \tbd{?} & \tbd{?} & \tbd{?} \\
+Running experiments & \tbd{?} & \tbd{?} & \tbd{?} \\
+Analysing results & \tbd{?} & \tbd{?} & \tbd{?} \\
+Writing reports, poster & \tbd{?} & \tbd{?} & \tbd{?} \\
+\midrule
+Total & \tbd{?} & \tbd{?} & \tbd{?} \\
+\bottomrule
+\end{tabular}
+\caption{Hours each of us (SK Soham, SS Shreenidhi, AM Aniruddha) spent on each stage. GPU run time is in Section~\ref{sec:compute}.}
+\label{tab:hours}
+\end{table}
+
+\paragraph{Timeline.} Table~\ref{tab:hours} gives our hours per stage. We worked in the order of cost. We studied the 24B videos on a laptop (October), froze the judge (October~28), ran the main test (November~2), then the extra seeds, side cameras, guesses and baselines (November~10 to~18).
+
+\paragraph{Human work.} The team chose the question, the benchmark and the baselines, and decided each experiment and its success rule before running it. Soham set up MAGI-1 on the department GPU server and ran the generation and the experiments. Shreenidhi and Aniruddha ran the side-camera generation, analysed the results, chose the next experiments and, with Soham, reviewed each result. \tbd{(check and adjust)}
+
+\paragraph{AI use.} Before and after the midway report we used Claude (through Claude Code) the same way. It wrote and ran the analysis scripts, searched related work and drafted text and figures, which we edited. We chose each experiment and its success rule, ran every GPU job on the server ourselves and checked each result before it went into the report.
+
+\paragraph{How we checked it.} Every AI-written script was tested against a known answer before use. Our scoring pipeline reproduced the published GeoPhys++ score on 24B, 59.8 against 59.90, and each analysis script first reproduces the frozen $+4.46$. Reviews caught an early signal that used frames after 1\,s, a claim that $+4.46$ was fully out of sample, and the seed luck of Q2, all fixed before reporting.
+
+\section{Research Log}
+
+\paragraph{From plan to result.} Everything in the proposal was done, and pruning, planned as optional, became a main result (Q3). Q4 to Q6 each test whether the result depends on one choice we made.
+
+\paragraph{A leak we caught.} Our first strong signal compared image patches with the real video after the switch point, which a real judge never has. We removed it and rebuilt the pool from motion alone, where the simpler consensus won.
+
+\paragraph{Two scorers.} GeoPhys's released scores run higher than the official scorer, 65.51 against 59.8 for the same picks. We had chosen the judge on them, but rather than retune we regraded all 3,168 24B videos with the official scorer, so all results share one scorer.
+
+\paragraph{Families that failed.} The frozen judge gave no gain on Kandinsky-WM ($+0.39$) and Cosmos3-Nano ($+0.11$), where the first second barely predicts the final score ($r\approx 0.2$, against 0.43 to 0.50 on MAGI-1), so Q4 tests the recipe instead.
+
+
+\paragraph{Fitting on shared GPUs.} Our scripts refuse any GPU in use, so the guess recorder stops right after the $\tau=0.3$ guess to fit on one or two free GPUs. Seeds 4 to 7 ran on busier GPUs, so the ready times in Table~\ref{tab:preview} come from seeds 0 to 3.
+
+\paragraph{What is not done.} A midway grader asked us to stop the weaker candidates for real. The savings are still projected from timed complete runs plus the measured judge time. Same-seed reruns are byte-identical, so stopping for real gives the same videos, and \path{generation/stop_test.py} now does it, timing each step on a few experiments.
+
+\section{Conclusion}
+
+A training-free judge that keeps the candidates whose first-second motion agrees with the others picks better MAGI-1 videos than a random pick on every camera view and physics category, by $+2.48$ for a typical 8 candidates and $+3.29$ with 16. It beats five published verifiers at 1\,s and, by stopping the rest, saves 48\% of the GPU time while beating best-of-$M$ at the same cost. Next we would test the recipe on other autoregressive generators.
+
+\section{Thought Experiment on Compute}\label{sec:compute}
+
+\paragraph{Actual use.} The 2,112 test videos took 1,405 A100-hours, the guesses of Q5 109, Proprio 13 and VideoScore2 with reruns 17, 1,543 in all plus \tbd{?} of TRAJAN, \$4,228 at \$2.74 per A100-hour (AWS) before TRAJAN.
+
+\paragraph{With extra credits.} With \$450 (164 A100-hours) we would stop runs for real with fresh seeds on 59 of the 66 center experiments, at 4.15 videos each. With \$1,000 (365 hours) we would cover all 66 and prune at the $\tau=0.3$ guess, 2.9 videos each.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\onecolumn
+\appendix
+\section{Examples}\label{sec:examples}
+
+\newcommand{\fr}[1]{\includegraphics[width=0.112\textwidth]{fig/#1}}
+\newcommand{\lab}[1]{\raisebox{0.2in}{#1}}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\begin{figure}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{0.6}
+\begin{tabular}{r@{\hspace{4pt}}ccc@{\hspace{6pt}}ccccc}
+& 2\,s & 2.5\,s & 3\,s & $+0.25$\,s & $+0.5$\,s & $+0.75$\,s & $+1$\,s & $+1.5$\,s \\[3pt]
+\multicolumn{9}{l}{\textbf{Paper falls into a bowl} (fluid dynamics). Our judge picks a paper that drops into the water, GeoPhys++ one that hangs in the air.} \\[2pt]
+\lab{Real} & \fr{ex0134_input_0.png} & \fr{ex0134_input_1.png} & \fr{ex0134_input_2.png} & \fr{ex0134_real_0.png} & \fr{ex0134_real_1.png} & \fr{ex0134_real_2.png} & \fr{ex0134_real_3.png} & \fr{ex0134_real_4.png} \\
+\lab{Our judge, 57.5} & & & & \fr{ex0134_judge_0.png} & \fr{ex0134_judge_1.png} & \fr{ex0134_judge_2.png} & \fr{ex0134_judge_3.png} & \fr{ex0134_judge_4.png} \\
+\lab{GeoPhys++, 45.5} & & & & \fr{ex0134_geophys_0.png} & \fr{ex0134_geophys_1.png} & \fr{ex0134_geophys_2.png} & \fr{ex0134_geophys_3.png} & \fr{ex0134_geophys_4.png} \\[4pt]
+\multicolumn{9}{l}{\textbf{Ball rolls to a kettlebell beside a mirror} (optics). Our judge picks a ball that rolls on, GeoPhys++ one that stops.} \\[2pt]
+\lab{Real} & \fr{ex0155_input_0.png} & \fr{ex0155_input_1.png} & \fr{ex0155_input_2.png} & \fr{ex0155_real_0.png} & \fr{ex0155_real_1.png} & \fr{ex0155_real_2.png} & \fr{ex0155_real_3.png} & \fr{ex0155_real_4.png} \\
+\lab{Our judge, 63.6} & & & & \fr{ex0155_judge_0.png} & \fr{ex0155_judge_1.png} & \fr{ex0155_judge_2.png} & \fr{ex0155_judge_3.png} & \fr{ex0155_judge_4.png} \\
+\lab{GeoPhys++, 50.1} & & & & \fr{ex0155_geophys_0.png} & \fr{ex0155_geophys_1.png} & \fr{ex0155_geophys_2.png} & \fr{ex0155_geophys_3.png} & \fr{ex0155_geophys_4.png} \\[4pt]
+\multicolumn{9}{l}{\textbf{A failure. Duck falls into a box} (solid mechanics). In the real video the duck drops into the box and is gone.} \\[2pt]
+\lab{Real} & \fr{ex0059_input_0.png} & \fr{ex0059_input_1.png} & \fr{ex0059_input_2.png} & \fr{ex0059_real_0.png} & \fr{ex0059_real_1.png} & \fr{ex0059_real_2.png} & \fr{ex0059_real_3.png} & \fr{ex0059_real_4.png} \\
+\lab{Our judge, 5.0} & & & & \fr{ex0059_judge_0.png} & \fr{ex0059_judge_1.png} & \fr{ex0059_judge_2.png} & \fr{ex0059_judge_3.png} & \fr{ex0059_judge_4.png} \\
+\lab{Best of 8, 31.1} & & & & \fr{ex0059_best_0.png} & \fr{ex0059_best_1.png} & \fr{ex0059_best_2.png} & \fr{ex0059_best_3.png} & \fr{ex0059_best_4.png} \\
+\end{tabular}
+\caption{Picks on three test scenarios (center camera, MAGI-1 4.5B, 8 candidates), with the Physics-IQ score of each pick. The first three columns end the 3\,s the model is given, the rest are what follows, real and generated. Our judge sees only the first second of each candidate, GeoPhys++ the full 5\,s. In the failure case our judge keeps a candidate where the duck lands on the box and keeps moving, the lowest-scoring of the 8. The best one, at 31.1, lands the duck and leaves it still on top. In the first 1.5\,s no candidate drops the duck into the box as the real video does, so agreement among the candidates has no right answer to point to.}
+\label{fig:examples}
+\end{figure}
+
+\end{document}

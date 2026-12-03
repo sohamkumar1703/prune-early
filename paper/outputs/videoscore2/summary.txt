@@ -1,0 +1,19 @@
+VideoScore2 on the first second (outputs/videoscore2/test_rule.txt). Gain = pick minus random, 95% CI resampling experiments. Nothing tuned.
+
+MAGI-1 4.5B (66 scenarios x 8 candidates), physics score missing for 0.0% of clips, mean 409 tokens, 14.6 s per clip
+  frozen judge                       +4.46  [+2.47, +6.57]
+  A  physics alone                   -0.06  [-2.43, +2.23]
+     visual quality alone            -2.52  [-5.08, +0.04]
+     text alignment alone            -0.71  [-3.22, +1.76]
+     frozen + physics                +3.61  [+1.48, +5.82]
+  B  frozen + physics minus frozen   -0.85  [-2.63, +0.91]
+  rank agreement with the true score: physics -0.007, frozen +0.243
+
+MAGI-1 24B (frozen judge chosen here: only A is a fair test) (198 scenarios x 16 candidates), physics score missing for 0.0% of clips, mean 408 tokens, 14.4 s per clip
+  frozen judge                       +3.26  [+1.08, +5.32]
+  A  physics alone                   -1.70  [-3.92, +0.28]
+     visual quality alone            -1.76  [-3.50, -0.18]
+     text alignment alone            +0.97  [-1.17, +3.20]
+     frozen + physics                +3.06  [+1.27, +4.95]
+  B  frozen + physics minus frozen   -0.20  [-2.56, +2.40]
+  rank agreement with the true score: physics -0.012, frozen +0.216

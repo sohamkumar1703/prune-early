@@ -1,0 +1,16 @@
+# Python packages for scoring videos, the analysis scripts and the notebooks in paper/.
+# Linux with an NVIDIA GPU, Python 3.11. Install from the repository folder:  pip install -r requirements.txt
+-e .               # this library, prune_early
+numpy
+pandas
+scipy              # statistics in the analysis scripts
+matplotlib
+opencv-python      # reads video files frame by frame
+joblib             # used by the official Physics-IQ scorer
+huggingface_hub    # downloads the Physics-IQ Verified dataset
+torch              # V-JEPA 2 surprise baseline (the default pip wheel on Linux includes CUDA)
+transformers       # V-JEPA 2 and DINOv2 models
+pillow
+jupyterlab         # runs the notebooks
+ipywidgets
+imageio-ffmpeg     # converts videos so the browser can play them

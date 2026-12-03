@@ -1,0 +1,190 @@
+\documentclass[twocolumn,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{10x23project}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{keep}{HTML}{2A6FB0}
+\definecolor{first}{HTML}{E0882D}
+\definecolor{pruned}{HTML}{D5D8DC}
+
+% Begin Document
+\begin{document}
+
+% Title
+\title{Prune Early: Judging Physics from the First Second\\of Autoregressive Video Generation}
+\author{Soham Kumar \& Shreenidhi Sathyanarayanan \& Aniruddha Mukherjee\\
+\texttt{sohamk@andrew.cmu.edu}, \texttt{shreenis@andrew.cmu.edu}, \texttt{anirudd2@andrew.cmu.edu}\\
+10-x23 Generative AI Course Project}
+\date{\today}
+\maketitle
+
+\linenumbers
+
+\begin{abstract}
+Video generators often get physics wrong. Objects fall too slowly, pass through each other, or do not move at all. A common fix is to generate several versions of the same video and keep the one a scoring model rates as most realistic. But these scoring models only look at finished videos, so every version must be generated to the end, even ones that went wrong in the first second. In our test, one 5-second MAGI-1 video took 40 minutes to generate, and its first second was ready after 18. We plan to build a judge that scores each version from its first second alone, so weak versions can be stopped early. We will tune the judge on publicly released videos from the large MAGI-1 24B model, then test it unchanged on 1,056 new videos we generate with the smaller MAGI-1 4.5B, 16 for each of 66 experiments, scored on the Physics-IQ Verified benchmark. We will compare it against picking a version at random and against a scoring model that sees the whole video, measure how much computing time stopping early saves, and measure how the judge's choices change as it sees more of each video, from one second to all five.
+\end{abstract}
+
+
+\section{Introduction}
+
+Best-of-$N$ selection with a physics verifier makes generated videos more physically realistic, but it pays
+for $N$ full videos and judges them only at the end. In our smoke test on one A100, a 5\,s MAGI-1~\citep{magi1}
+video took 40.4 minutes, and its first second was ready after 18.3 minutes, so stopping a weak candidate at that
+point would save more than half of its cost. Our goal is to develop a judge that can prune bad candidates
+at their first second. One promising direction is agreement between candidates: those that start from the same real video share its physics, so motion that many of them agree on may be more likely to be real. We will test early judges on the Physics-IQ Verified benchmark against a random pick and GeoPhys++~\citep{geophys}, a leading verifier that sees the whole video. As an extension, we will stop weak candidates for real and test whether this beats generating fewer full videos. Our
+contribution is a novel technical approach: physics-aware judging of autoregressive video generation
+from its first second.
+
+\vspace{2pt}\noindent\colorbox{keep!10}{\parbox{\dimexpr\columnwidth-2\fboxsep}{\textbf{Research question.} Can a judge that sees only the first second of each candidate find the physically better videos, and how much GPU time could that save?}}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.5cm,font=\footnotesize]
+  % one row per candidate: first chunk, then the rest of the run if kept
+  \foreach \y/\name/\kept in {3/1/1,2/2/0,1/3/1,0/$N$/0}{
+    \node[anchor=east] at (-0.1,\y+0.4) {Seed \name};
+    \fill[first] (0,\y+0.08) rectangle (3.1,\y+0.72);
+    \ifnum\kept=1
+      \fill[keep] (3.1,\y+0.08) rectangle (7.2,\y+0.72);
+    \else
+      \fill[pruned] (3.1,\y+0.08) rectangle (7.2,\y+0.72);
+      \node at (5.15,\y+0.4) {\textbf{stopped}};
+    \fi
+  }
+  \draw[densely dashed,thick] (3.1,-0.2) -- (3.1,4.3);
+  \node[anchor=south,align=center] at (3.1,4.25) {\textbf{Judge first second}\\18.3 min};
+  \node[anchor=south east,align=right] at (7.2,4.25) {\textbf{Full video}\\40.4 min};
+\end{tikzpicture}
+\caption{\textbf{Planned pruning.} Every candidate starts as a full 5\,s run. An early judge keeps the best after the first chunk, and only those finish. Times are from our one-video smoke test.}
+\label{fig:pruning}
+\end{figure}
+
+\section{Dataset, Task}
+
+\paragraph{Data.} Physics-IQ Verified~\citep{physiq,physiqverified}: 66 real physics experiments filmed
+from 3 cameras (198 scenarios) in five categories (solid mechanics, fluids, optics, thermodynamics,
+magnetism). In the video-to-video setting, a model sees real video and continues it for 5\,s. We will generate
+our own candidates with MAGI-1 4.5B~\citep{magi1}, conditioned on the real video just before the switch
+point and using the benchmark's text descriptions: 16 seeds for the center camera of all 66 experiments
+(1,056 videos). For judge development we use the GeoPhys release~\citep{geophys}, with 16 MAGI-1 24B candidates per scenario, the same number as ours.
+
+\paragraph{Task.} A generator produces $N$ candidates chunk by chunk. A judge sees the first $t$ seconds of
+each and keeps the top $K$. The main test uses fully generated candidates. No real future frames are used.
+
+\paragraph{Metrics.} \emph{Quality} is the official Physics-IQ Verified score of the picked video, which
+combines spatial IoU, spatiotemporal IoU, weighted spatial IoU and MSE of motion masks. \emph{Gain} is the
+difference between the judge's pick and a random pick. \emph{Compute} is measured GPU time, using
+when each chunk becomes ready, because MAGI-1 denoises overlapping chunks and early chunks need not cost a
+proportional share of the video.  For the extension, we also compare against best-of-$M$ at equal
+compute ($M=$ cost of pruning $/$ cost of one full video), because a pruner should beat simply generating
+fewer full videos.
+
+\paragraph{Code.} \href{https://github.com/google-deepmind/physics-IQ-benchmark}{Physics-IQ scorer},
+\href{https://github.com/ChristianInterno/GeoPhys}{GeoPhys},
+\href{https://github.com/SandAI-org/MAGI-1}{MAGI-1},
+\href{https://huggingface.co/facebook/vjepa2-vitl-fpc64-256}{V-JEPA~2}.
+
+\section{Related Work}
+
+\paragraph{Physics evaluation.} Physics-IQ~\citep{physiq} compares a continuation with a second real
+recording using motion masks. Physics-IQ Verified~\citep{physiqverified} cleans prompts and ground
+truth and weights every sample equally, which changes model rankings (Kendall's $\tau=0.46$).
+
+\paragraph{Physics verifiers.} WMReward~\citep{wmreward} uses V-JEPA~2~\citep{vjepa2} prediction error
+as a reward to search and steer denoising, winning the ICCV 2025 Physics-IQ challenge (62.64\%).
+GeoPhys~\citep{geophys} reads five geometric properties of frozen image-encoder embeddings and is used as a
+best-of-$N$ verifier. Proprio~\citep{proprio} scores physics from the generator's own flow residual. All three judge \emph{finished} videos.
+
+\paragraph{Search during generation.} Video-T1~\citep{videot1} prunes branches autoregressively
+(Tree-of-Frames) with general-purpose verifiers on text-to-video. Stream-T1~\citep{streamt1} prunes
+chunk candidates in streaming generation with aesthetic and coherence rewards. Temporal Backtracking
+Search~\citep{tbs} restarts from verified prefixes and beats matched-budget best-of-$N$ on reasoning
+and robotics tasks. None uses a physics verifier or reports on Physics-IQ. That gap, judging physics
+from a prefix, is what we study. MAGI-1's causal, chunk-wise generation~\citep{magi1} makes it a
+natural fit.
+
+\section{Approach}\label{sec:approach}
+
+Our key contribution is a novel technical approach: judging physics from the first second of a generation.
+
+\paragraph{Generation.} We run MAGI-1 4.5B with different seeds as candidates, on 8 A100 GPUs. The 24B model does not fit our GPUs, so its candidates come only from the GeoPhys release. In our smoke test a separate 1\,s run took 8.2 minutes, but it is not a preview of a 5\,s run, because MAGI-1's initial noise and duration conditioning depend on the requested length. So every candidate is set up as a full 5\,s run, and any early stop ends that same run after its first chunk.
+
+\paragraph{Replication.} We will replicate GeoPhys++'s published MAGI-1 score by running the official scorer on the
+released candidates and picks, then run the unchanged 28-member GeoPhys++ on our own videos and check our features
+against the released ones on the same candidates.
+
+\paragraph{Baselines.} A random pick (the main baseline), GeoPhys++ on the full 5\,s (which costs every full video), and an oracle that picks with the true
+score (the ceiling). 
+
+\paragraph{Method.} An early judge ranks the $N$ candidates using only their first $t$ seconds, then keeps the top
+$K$. We explore three directions, none needing training: pixel-motion signals from Physics-IQ's own
+motion-mask recipe (how much moves, where, and how much each candidate's motion overlaps the other candidates'),
+GeoPhys signals limited to the prefix, and V-JEPA~2 surprise on the prefix. Pixel motion is cheap and looks at the same thing the metric rewards. No signal or normalisation may use later frames.
+
+\paragraph{Judges.} We develop judges on the MAGI-1 24B candidates of the GeoPhys release and fix the chosen judge before applying it to our own MAGI-1 4.5B candidates, so that the test is fair: the judge never sees a 4.5B video while it is being built. We will also evaluate a version retuned on a tuning half of our
+experiments. The only fitting is choosing signals and their signs, reported on held-out experiments over 10 random splits.
+
+\section{Expected Outcomes}
+
+\paragraph{Hypotheses.} First, an early judge can pick MAGI-1 candidates from their first second that score higher
+than a random pick, with a confidence interval above zero. Second, a full-video verifier should remain the stronger
+judge overall, but an early judge may recover a useful share of its gain at a fraction of its compute. 
+
+\paragraph{Experiments.} All intervals are bootstrapped over experiments, not single videos.
+\begin{enumerate}
+  \item \emph{Early judge on new videos (main):} the fixed judge is applied to our candidates, which it has
+        never seen, and compared with a random pick.
+  \item \emph{First second vs.\ full video:} the same candidates judged by the early judge at 1\,s and by GeoPhys++ at
+        5\,s, comparing scores, how often they agree, and compute.
+  \item \emph{Number of candidates:} repeat both on subsets of $N=2,4,8,16$ seeds, to separate candidate count from model.
+  \item \emph{Quality by category:} several values of $K$, broken down by physics category, against the oracle ceiling.
+  \item \emph{Retuned judge:} whether choosing signals on our own videos improves held-out results.
+\end{enumerate}
+
+\paragraph{Possible extension.} Pruning vs.\ best-of-$M$: stop after the first chunk, finish only
+survivors, report measured GPU-hours, and test whether pruning beats equal-compute best-of-$M$. This needs survivors to resume without repeating work.
+
+\paragraph{Risks.} If compute runs short, we will use fewer scenarios. If the judge shows no
+gain, we will report how much of the oracle ceiling the best early judge recovers, and at which $t$ judging
+becomes possible. If survivors cannot resume from saved state, we will report pruning as a selection method
+with calculated, not measured, savings.
+
+\section{Plan, Human Work, \& AI Use}
+
+\paragraph{Division of work.} All three members will contribute equally across MAGI-1 generation, GPU-hour
+accounting, the stop-and-resume extension, early judges on new videos, ablations over $t$, $K$ and $N$, GeoPhys++
+replication, official scoring, baselines, bootstrap, figures and related work, and will pair-program the most
+important parts.
+
+\paragraph{Timeline.} Table~\ref{tab:timeline} gives our milestones.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lp{0.72\columnwidth}@{}}
+\toprule
+\textbf{Date} & \textbf{Milestone} \\
+\midrule
+Nov 5 & Proposal \\
+Nov 15 & All 1,056 candidates (16 seeds) generated and scored \\
+Nov 20 & Midway: replication, random-pick and GeoPhys++ baselines, early-judge directions explored \\
+Dec 1 & Early judge tested; candidate-count, category and retuning experiments; pruning extension if time allows \\
+Dec 4 & Poster \\
+Dec 10 & Final summary and code \\
+\bottomrule
+\end{tabular}
+\caption{Project milestones.}
+\label{tab:timeline}
+\end{table}
+
+\paragraph{Human work and AI use.} The team chose the question and the baselines, and will make
+the design decisions for the generation experiments, run every notebook, keep a learning log, and write the
+reports. We use Claude (Anthropic, via Claude Code) to write most analysis code and notebooks, search related
+work, and draft text, including this proposal, which we then edited. We will check its work by reproducing published numbers, re-computing key results independently, and keeping negative results.
+
+
+% References
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

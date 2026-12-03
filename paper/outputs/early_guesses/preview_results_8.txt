@@ -1,0 +1,13 @@
+Frozen judge on MAGI-1's early previews of the first second. MAGI-1 4.5B-distill, 66 center
+scenarios x 8 candidates (seeds 0-7). Gain = judge pick minus random pick (true main-run scores), 95% CI
+resampling experiments. t = 1.00 is the finished first second (main run). Keep 1 of 8, survivor resumes.
+
+random pick 44.51, best of 8 58.76
+
+    t                      gain   same pick as t=1.00   ready at (share of run)   GPU time saved
+ 0.02   +3.02 [ +1.05,  +5.03]                   41%                      5.1%              83%
+ 0.10   +4.17 [ +1.95,  +6.43]                   61%                     14.9%              74%
+ 0.30   +3.55 [ +1.49,  +5.62]                   73%                     31.0%              60%
+ 1.00   +4.46 [ +2.49,  +6.61]                  100%                     45.1%              48%
+
+Main number (fixed in advance): the t = 0.30 row, next to the t = 1.00 row.

@@ -1,0 +1,21 @@
+repeat,tuned_on_half_a,signals,gain,frozen_same_scenarios
+0,True,"[('consensus_overlap', 1), ('area', 1), ('consensus_corr', 1)]",4.4170747159849695,4.4170747159849695
+0,False,"[('area', 1), ('consensus_corr', 1), ('consensus_overlap', 1)]",4.50782683122776,4.507826831227758
+1,True,"[('consensus_overlap', 1), ('amount_first_half', 1), ('consensus_corr', 1)]",3.519341068497546,2.3415993308520373
+1,False,"[('peak', 1), ('consensus_corr', 1), ('outside_past', 1)]",6.361192406521213,6.58330221636069
+2,True,"[('peak', 1), ('consensus_overlap', 1), ('outside_past', 1)]",2.812324555468567,5.77580795428364
+2,False,"[('consensus_overlap', 1), ('area', 1), ('consensus_corr', 1)]",3.149093592929088,3.149093592929088
+3,True,"[('area', 1), ('consensus_overlap', 1), ('consensus_corr', 1)]",4.204880242523013,4.204880242523014
+3,False,"[('consensus_overlap', 1), ('outside_past', 1), ('peak', 1)]",2.7476429950315566,4.720021304689714
+4,True,"[('amount_first_half', 1), ('consensus_corr', 1), ('consensus_overlap', 1)]",2.814721357722757,4.360763550381496
+4,False,"[('consensus_overlap', 1), ('area', 1), ('consensus_corr', 1)]",4.564137996831231,4.564137996831231
+5,True,"[('consensus_overlap', 1), ('area', 1), ('consensus_corr', 1)]",4.618095143656693,4.618095143656693
+5,False,"[('amount', 1), ('consensus_corr', 1), ('amount_first_half', 1)]",0.9065186930161395,4.306806403556035
+6,True,"[('consensus_overlap', 1), ('area', 1), ('consensus_corr', 1)]",5.348521843592754,5.348521843592754
+6,False,"[('consensus_overlap', 1), ('area', 1), ('consensus_corr', 1)]",3.576379703619975,3.576379703619975
+7,True,"[('consensus_overlap', 1), ('consensus_corr', 1), ('area', 1)]",4.01104194376558,4.011041943765578
+7,False,"[('area', 1), ('consensus_corr', 1), ('consensus_overlap', 1)]",4.913859603447149,4.91385960344715
+8,True,"[('area', 1), ('consensus_overlap', 1), ('consensus_corr', 1)]",6.123777349789882,6.123777349789882
+8,False,"[('consensus_overlap', 1), ('consensus_corr', 1), ('area', 1)]",2.8011241974228454,2.8011241974228454
+9,True,"[('peak', 1), ('consensus_corr', 1), ('consensus_overlap', 1)]",4.280348886254576,3.4883701619328558
+9,False,"[('consensus_overlap', 1), ('amount_first_half', 1), ('consensus_corr', 1)]",5.229544637107687,5.4365313852798725

@@ -1,0 +1,15 @@
+best-of-M picked by the frozen judge: M=1 44.51, M=2 45.85, M=3 46.27, M=4 47.01, M=5 47.56, M=6 48.17, M=7 48.41, M=8 48.97
+keep 1 resume  cost 4.15 pruned 48.97 vs judge best-of-M 47.10  difference +1.87
+keep 1 restart cost 4.61 pruned 48.97 vs judge best-of-M 47.34  difference +1.63
+keep 2 resume  cost 4.70 pruned 49.67 vs judge best-of-M 47.39  difference +2.28
+keep 2 restart cost 5.61 pruned 49.67 vs judge best-of-M 47.93  difference +1.75
+keep 3 resume  cost 5.25 pruned 49.48 vs judge best-of-M 47.71  difference +1.77
+keep 3 restart cost 6.61 pruned 49.48 vs judge best-of-M 48.31  difference +1.17
+keep 4 resume  cost 5.80 pruned 49.50 vs judge best-of-M 48.05  difference +1.45
+keep 4 restart cost 7.61 pruned 49.50 vs judge best-of-M 48.75  difference +0.75
+keep 5 resume  cost 6.35 pruned 49.01 vs judge best-of-M 48.25  difference +0.76
+keep 6 resume  cost 6.90 pruned 47.86 vs judge best-of-M 48.38  difference -0.52
+keep 7 resume  cost 7.45 pruned 46.36 vs judge best-of-M 48.66  difference -2.30
+keep 8 resume  cost 8.00 pruned 46.00 vs judge best-of-M 48.97  difference -2.96
+keep 1 resume: judge's pick minus judge best-of-4.16  +1.87 [+0.47, +3.36]
+keep 1 restart: judge's pick minus judge best-of-4.61  +1.63 [+0.30, +3.04]

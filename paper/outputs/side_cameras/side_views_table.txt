@@ -1,0 +1,7 @@
+Frozen judge on each camera view, MAGI-1 4.5B, 8 candidates (seeds 0-7). 95% CI resampling experiments
+
+left     66  random  44.01  judge  46.25  oracle  57.24  gain +2.25 [+0.31, +4.31]
+right    66  random  46.53  judge  51.29  oracle  59.68  gain +4.76 [+2.90, +6.83]
+center   66  random  44.51  judge  48.97  oracle  58.76  gain +4.46 [+2.49, +6.61]
+sides   132  random  45.27  judge  48.77  oracle  58.46  gain +3.50 [+1.99, +5.07]
+all 3   198  random  45.01  judge  48.84  oracle  58.56  gain +3.82 [+2.45, +5.24]

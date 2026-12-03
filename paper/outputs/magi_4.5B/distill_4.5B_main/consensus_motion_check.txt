@@ -1,0 +1,7 @@
+4.5B main run, 66 scenarios x 8. Mean moving fraction per candidate: 0.0076
+
+consensus_overlap  Spearman with motion +0.24 | pick's motion / scenario mean 1.00 (median) | pick is the least-moving candidate in 14% of scenarios (chance 12.5%)
+consensus_corr     Spearman with motion +0.13 | pick's motion / scenario mean 0.96 (median) | pick is the least-moving candidate in 14% of scenarios (chance 12.5%)
+frozen judge       Spearman with motion +0.44 | pick's motion / scenario mean 1.10 (median) | pick is the least-moving candidate in 9% of scenarios (chance 12.5%)
+
+picking the LEAST-moving candidate: gain -3.39

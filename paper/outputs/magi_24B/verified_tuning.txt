@@ -1,0 +1,9 @@
+Signals chosen on MAGI-1 24B graded with the official Physics-IQ Verified scorer (3 signals, frozen recipe).
+chosen: +consensus_corr, +amount_first_half, -corr_with_past
+frozen: +consensus_overlap, +area, +consensus_corr
+
+set                                    verified-tuned judge             frozen judge
+24B, official scores (in-sample)       +1.74 [-0.09, +3.56]     +2.79 [+1.49, +4.11]
+4.5B seeds 0-7 (main test)             +4.16 [+1.94, +6.48]     +4.46 [+2.49, +6.61]
+4.5B seeds 8-15                        +4.54 [+1.53, +7.44]     +2.38 [-0.27, +5.03]
+held-out halves, 4.5B seeds 0-7        +4.09 [+2.34, +5.94]

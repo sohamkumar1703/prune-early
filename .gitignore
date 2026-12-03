@@ -1,0 +1,16 @@
+# Downloads, outside code, model weights and logs stay out of git
+external/
+logs/
+data/
+outputs/
+prune_early_out/
+*.egg-info/
+build/
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+
+# Course handouts and local scratch work
+/F26*.pdf
+/magi_upload.zip
+/archive/local_only/

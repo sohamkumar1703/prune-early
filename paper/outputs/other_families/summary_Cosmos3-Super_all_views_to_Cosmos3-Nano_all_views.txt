@@ -1,0 +1,26 @@
+Signals chosen on Cosmos3-Super all views, tested on Cosmos3-Nano all views (Cosmos3-Nano all views not used to choose).
+
+option                 held-out tune Cosmos3-Super all views (in-sample) Cosmos3-Nano all views (test)
+greedy 1                       +0.58       +0.90 [-0.41, +2.15]       +1.16 [+0.04, +2.37]
+greedy 2                       +0.73       +1.35 [+0.06, +2.61]       +0.78 [-0.46, +2.05]  <- picked
+greedy 3                       +0.50       +0.90 [-0.40, +2.20]       -0.10 [-1.40, +1.23]
+greedy 4                       +0.55       +1.04 [-0.29, +2.32]       +0.77 [-0.15, +1.75]
+greedy 5                       +0.39       +0.94 [-0.28, +2.15]       +0.89 [-0.16, +1.96]
+greedy 6                       +0.46       +1.19 [-0.12, +2.49]       -0.02 [-1.13, +1.12]
+weighted lambda 0.001          +0.62       +1.09 [-0.20, +2.36]       +0.22 [-0.94, +1.40]
+weighted lambda 0.01           +0.63       +1.09 [-0.20, +2.36]       +0.22 [-0.94, +1.40]
+weighted lambda 0.1            +0.64       +1.12 [-0.18, +2.38]       +0.22 [-0.95, +1.40]
+weighted lambda 1              +0.54       +0.67 [-0.70, +1.98]       +0.20 [-0.95, +1.38]
+frozen judge (24B)                         +0.56 [-0.63, +1.70]       +0.89 [-0.21, +2.00]
+
+picked: greedy 2: +consensus_corr, -amount_second_half
+  greedy 1               +consensus_corr
+  greedy 2               +consensus_corr, -amount_second_half
+  greedy 3               +consensus_corr, -amount_second_half, +outside_past
+  greedy 4               +consensus_corr, -amount_second_half, +outside_past, +consensus_overlap
+  greedy 5               +consensus_corr, -amount_second_half, +outside_past, +consensus_overlap, -amount
+  greedy 6               +consensus_corr, -amount_second_half, +outside_past, +consensus_overlap, -amount, +amount_first_half
+  weighted lambda 0.001  all 11 weighted
+  weighted lambda 0.01   all 11 weighted
+  weighted lambda 0.1    all 11 weighted
+  weighted lambda 1      all 11 weighted

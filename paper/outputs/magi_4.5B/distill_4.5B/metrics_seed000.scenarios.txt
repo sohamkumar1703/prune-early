@@ -1,0 +1,9 @@
+0001_perspective-left_trimmed-ball-and-block-fall
+0002_perspective-center_trimmed-ball-and-block-fall
+0003_perspective-right_trimmed-ball-and-block-fall
+0004_perspective-left_trimmed-ball-behind-rotating-paper
+0005_perspective-center_trimmed-ball-behind-rotating-paper
+0006_perspective-right_trimmed-ball-behind-rotating-paper
+0007_perspective-left_trimmed-ball-hits-duck
+0008_perspective-center_trimmed-ball-hits-duck
+0009_perspective-right_trimmed-ball-hits-duck

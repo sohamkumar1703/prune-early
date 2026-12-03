@@ -1,0 +1,8 @@
+Simple baselines on MAGI-1 4.5B, 66 center scenarios x 8, first second. Gain = pick minus random, 95% CI.
+Post hoc: chosen after the main test, as an ablation of the frozen judge.
+
+frozen judge (3 signals)        +4.46 [+2.49, +6.61]   (must be +4.46)
+most motion (area alone)        +1.75 [-0.57, +4.19]
+consensus overlap alone         +2.93 [+0.32, +5.57]
+consensus correlation alone     +3.36 [+1.29, +5.48]
+least motion (-area)            -4.34 [-7.18, -1.60]

@@ -1,0 +1,21 @@
+GPU time from the timing logs, NVIDIA A100 40 GB, in A100-hours.
+
+seeds 0-7, 528 test videos          350.7
+seeds 8-15, 528 test videos         374.1
+1,056 test videos                   724.9
+pilot videos in the main folder      18.9   (29 videos)
+same-seed reruns                      2.1   (3 videos)
+VideoScore2 (estimate, not logged)   15.0
+report total: test videos + reruns + VideoScore2 = 742
+
+Seeds 0-7, mean per video:
+full 5 s video         39.9 min
+first second ready     18.0 min   (45.1% of the run)
+
+Deciding before 1 s: when each guess is ready, and GPU time saved by keeping 1 of 8 there
+(cost = 8 x share + 1 x (1 - share) full videos, out of 8).
+t = 0.02   share  4.4%   saved  84%
+t = 0.10   share 12.8%   saved  76%
+t = 0.30   share 26.8%   saved  64%
+t = 1.00   share 45.1%   saved  48%
+preview recording so far: 47.2 A100-hours

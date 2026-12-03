@@ -1,0 +1,27 @@
+Step 13 test rule, written 2026-11-08 before recording any preview.
+
+Question: can the judge prune even earlier, from MAGI-1's own preview of the first second before that second is
+finished?
+How MAGI-1 denoises (read from its code at commit 0fcefdef): each 1-second chunk gets 64 steps in 4 stages of 16, and
+later chunks start before earlier ones finish. For chunk 1 the noise level after stages 1, 2, 3, 4 is
+t = 0.022, 0.1, 0.3, 1.0 (0 = noise, 1 = clean). The preview is the model's guess of the clean chunk, x + v (1 - t),
+decoded by MAGI-1's own decoder (gen/generate_preview.py). t = 1.0 is the finished first second.
+Videos: MAGI-1 4.5B-distill, the 66 center scenarios, seeds 0-3, same settings, inputs and 120-frame request as the
+step 5 main run; each run stops when chunk 1 is finished.
+
+Smoke test first (scenario 0002, seed 0): the t = 1.00 preview must match the first 24 frames of the main-run video
+(gen/check_preview.py, mean absolute pixel difference below 1 on a 0-255 scale; only video-encoding noise), and the
+four previews must come out in order of time. If it fails, nothing else runs until the cause is fixed.
+
+Judge: prune_early/frozen_judge.py and frozen_judge.json, unchanged, applied to each preview as if it were the first
+second. True scores: the main-run scores of the same seeds (outputs/step5/distill_4.5B_main/per_video_scores.csv).
+Main number: gain of the judge on the t = 0.3 preview (pick minus random pick, 4 candidates, 66 scenarios), 95% CI
+resampling experiments, next to the same judge on the finished first second (t = 1.0) of the same candidates.
+Also reported: gain at t = 0.022 and 0.1, how often each preview's pick equals the t = 1.0 pick, and the measured
+share of a full run at which each preview is ready (preview_timing.csv against the main run's total time), with the
+GPU time saved by keep-1-of-4 pruning at each preview.
+The result is reported whatever it shows. Nothing is tuned on these previews.
+
+Addendum (2026-11-10, before any main-run preview exists): to fit on 1-2 free GPUs, the recorder now stops right
+after the t = 0.30 preview instead of finishing the first second. The t = 1.00 first second comes from the main run
+(same seed, same video; the smoke test 0002 seed 0 confirmed the match, diff 0.66). Nothing else changes.

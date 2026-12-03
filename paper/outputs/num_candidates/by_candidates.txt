@@ -1,0 +1,9 @@
+Frozen judge on MAGI-1 4.5B, 66 center scenarios, by number of candidates (seeds 0..N-1).
+Gain = judge pick minus random pick, 95% CI resampling experiments.
+
+  N   random    judge     best     gain              95% CI   share of best-possible gain
+  2    45.20    46.89    51.27    +1.69  [ -0.33,  +3.78]                          28%
+  4    45.03    46.89    55.23    +1.86  [ -0.14,  +3.82]                          18%
+  8    44.51    48.97    58.76    +4.46  [ +2.48,  +6.57]                          31%
+ 12    44.73    48.25    60.73    +3.52  [ +1.25,  +5.80]                          22%
+ 16    44.51    47.80    61.47    +3.29  [ +0.66,  +5.71]                          19%

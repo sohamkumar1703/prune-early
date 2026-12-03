@@ -1,0 +1,9 @@
+66 scenarios with all 8 candidates (left out: 10)
+random pick                 44.51
+judge picks 1               48.97
+judge keeps 2, mean of kept  48.10
+judge keeps 4, mean of kept  46.65
+judge's worst 1             40.38
+best possible 1             58.76
+judge pick - random         +4.46   95% CI [+2.49, +6.61], 66 experiments
+within-scenario agreement   0.285   mean spread (SD) 9.16

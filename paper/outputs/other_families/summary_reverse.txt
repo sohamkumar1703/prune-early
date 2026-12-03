@@ -1,0 +1,26 @@
+Signals chosen on Wan 2.2 A14B, tested on Wan 2.2 5B (Wan 2.2 5B not used to choose).
+
+option                 held-out tune   Wan 2.2 A14B (in-sample)          Wan 2.2 5B (test)
+greedy 1                       +0.20       +1.27 [-0.33, +2.74]       +1.48 [+0.02, +2.94]
+greedy 2                       +1.06       +1.68 [+0.42, +2.96]       +2.14 [+0.37, +4.05]
+greedy 3                       +1.23       +2.48 [+1.16, +3.90]       +2.60 [+0.87, +4.57]  <- picked
+greedy 4                       +1.04       +0.99 [-0.27, +2.26]       +1.96 [+0.53, +3.44]
+greedy 5                       +0.84       +1.61 [+0.36, +2.70]       +0.66 [-0.93, +2.38]
+greedy 6                       +0.94       +1.37 [+0.01, +2.66]       +0.48 [-0.92, +1.97]
+weighted lambda 0.001          +0.87       +1.05 [-0.47, +2.53]       +0.39 [-1.13, +2.12]
+weighted lambda 0.01           +0.85       +1.16 [-0.32, +2.60]       +0.39 [-1.13, +2.12]
+weighted lambda 0.1            +0.86       +1.13 [-0.34, +2.57]       +0.34 [-1.16, +2.08]
+weighted lambda 1              +1.01       +0.66 [-0.77, +2.04]       +0.75 [-0.52, +2.10]
+frozen judge (24B)                         -2.18 [-4.32, -0.27]       -3.95 [-5.66, -2.33]
+
+picked: greedy 3: +consensus_overlap, -peak, -corr_with_past
+  greedy 1               +consensus_overlap
+  greedy 2               +consensus_overlap, -peak
+  greedy 3               +consensus_overlap, -peak, -corr_with_past
+  greedy 4               +consensus_overlap, -peak, -corr_with_past, -amount_second_half
+  greedy 5               +consensus_overlap, -peak, -corr_with_past, -amount_second_half, +amount_first_half
+  greedy 6               +consensus_overlap, -peak, -corr_with_past, -amount_second_half, +amount_first_half, +consensus_corr
+  weighted lambda 0.001  all 11 weighted
+  weighted lambda 0.01   all 11 weighted
+  weighted lambda 0.1    all 11 weighted
+  weighted lambda 1      all 11 weighted

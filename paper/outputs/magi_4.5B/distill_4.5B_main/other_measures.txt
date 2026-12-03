@@ -1,0 +1,16 @@
+The frozen judge's pick (first second) against a random pick, MAGI-1 4.5B, 66 center scenarios x 8 candidates.
+Each measure is of the finished 5 s video, higher is better.
+
+Parts of the Physics-IQ score (0-100, the score is their mean)
+measure                                        random     pick   gain, 95% CI
+score (all four)                                44.51    48.97    +4.46 [ +2.49,  +6.61]
+spatial IoU (motion masks)                      47.41    55.43    +8.01 [ +4.84, +11.46]
+spatiotemporal IoU (motion masks)               52.82    54.63    +1.81 [ -2.59,  +6.12]
+weighted spatial IoU (motion masks)             38.81    45.66    +6.85 [ +4.18,  +9.74]
+pixel error vs the real video (no masks)        38.98    40.16    +1.18 [ -0.43,  +2.91]
+the three mask parts, mean                      46.35    51.90    +5.56 [ +3.00,  +8.32]
+
+Measures that never see the real video (rank among the 8 candidates, 0 = worst, 1 = best, random = 0.5)
+measure                                        random     pick   gain, 95% CI
+GeoPhys++ on the full video                      0.50     0.50    -0.00 [ -0.08,  +0.07]
+V-JEPA 2 surprise on the full video              0.50     0.58    +0.08 [ +0.01,  +0.16]

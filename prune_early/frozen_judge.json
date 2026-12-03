@@ -1,0 +1,28 @@
+{
+  "name": "pixel-motion consensus judge",
+  "frozen_on": "2026-10-28",
+  "chosen_on": "all 198 Physics-IQ Verified scenarios, 16 released MAGI-1 24B V2V candidates each (GeoPhys release); greedy choice of 3 signals and their directions by within-scenario Spearman agreement with the true score (notebook 03b's choose())",
+  "seconds": 1.0,
+  "assumed_fps": 24,
+  "motion_mask": "Physics-IQ recipe at 480x270: grayscale, 5x5 Gaussian blur, running average 0.3, absdiff threshold 10, 5x5 open then close; pooled to an 18x32 grid (prune_early/early_signals.py, motion_grid)",
+  "area_threshold": 0.1,
+  "signals": [
+    {
+      "name": "consensus_overlap",
+      "prefer": "higher"
+    },
+    {
+      "name": "area",
+      "prefer": "higher"
+    },
+    {
+      "name": "consensus_corr",
+      "prefer": "higher"
+    }
+  ],
+  "combine": "sum of within-scenario robust z-scores ((x - median) / (1.4826 * MAD), clipped to +-30)",
+  "keep_rule": "finish the K candidates with the highest total; K = 4 of 16 is the main setting",
+  "evidence": "10 tune/test splits by experiment (notebook 03b): +1.21 points over equal-compute best-of-M at keep 4 (9/10 splits > 0), +1.18 at keep 8 (9/10). In-sample on all 198 after freezing: +1.02 / +0.99 (not a test).",
+  "input_rule": "Score the first second exactly as it will appear in the final candidate video: frames encoded once, with the same codec and quality as the full videos. Never score a clip that was decoded and compressed again (in a check, double compression changed 16 % of the keep-4 choices).",
+  "checks": "Frozen code reproduces the tuned signals exactly (198/198 identical keep-4 sets on the tuning grids); from the raw released MP4s it keeps the same 4 in 99.5 % of picks (in-sample gain +1.11 at keep 4, +1.01 at keep 8; not a test)."
+}
