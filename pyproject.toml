@@ -16,8 +16,6 @@ authors = [
 ]
 dependencies = ["numpy", "opencv-python-headless"]
 
-[project.optional-dependencies]
-surprise = ["torch", "transformers"]   # prune_early.surprise, the V-JEPA 2 baseline
 
 [project.scripts]
 prune-early = "prune_early.cli:main"

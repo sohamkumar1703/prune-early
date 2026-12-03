@@ -1,5 +1,5 @@
 """The V-JEPA 2 surprise baseline (Table 1). A video world model's prediction error used as a physics score,
-lower surprise is taken as better. Uses prune_early/surprise.py with the settings used on MAGI-1 24B, not tuned.
+lower surprise is taken as better. Uses surprise.py (next to this script) with the settings used on MAGI-1 24B, not tuned.
 
     python analysis/vjepa_surprise.py            # about 1 minute per scenario on one GPU
     python analysis/vjepa_surprise.py --more     # seeds 8-15, cache only
@@ -16,7 +16,7 @@ import torch
 
 PROJECT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT))
-from prune_early import surprise as su        # noqa: E402
+import surprise as su                         # noqa: E402  surprise.py, next to this script
 
 MAIN = PROJECT / "outputs/magi_4.5B/distill_4.5B_main"
 VIDEOS = PROJECT / "data/videos/distill_4.5B"

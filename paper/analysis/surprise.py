@@ -150,11 +150,11 @@ def score_all(scenario_ids, candidates_folder, conditioning_folder, cache_folder
 
 if __name__ == "__main__":
     # Command-line run over all 198 scenarios, e.g. on a GPU server:
-    #   python -m prune_early.surprise --device cuda --data <project>/data --out outputs/vjepa_surprise/surprise
+    #   python paper/analysis/surprise.py --device cuda
     import argparse
     import pandas as pd
     ap = argparse.ArgumentParser()
-    ap.add_argument("--device", default="mps")
+    ap.add_argument("--device", default="cuda", help="cuda, cpu, or mps on an Apple laptop")
     ap.add_argument("--data", default=str(Path(__file__).resolve().parent.parent / "data"))
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "outputs" / "vjepa_surprise" / "surprise"))
     ap.add_argument("--first", type=int, default=None, help="only the first N scenarios")
