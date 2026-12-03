@@ -45,7 +45,7 @@ members = np.load(members_file) if members_file.exists() else None
 
 
 def geophys_pick(scenario, survivors):
-    """GeoPhys++ among survivors only, as in notebook 03b. LOWER is better. Index into survivors."""
+    """GeoPhys++ among survivors only, as in notebook 6. LOWER is better. Index into survivors."""
     if members is None:
         return int(np.argmin(fused[scenario, survivors]))
     votes = members[:, scenario][:, survivors]

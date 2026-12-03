@@ -74,7 +74,7 @@ def score_seed(seed, paths, out):
                     (gen_links / f"{number}_{view}_{experiment}.mp4").symlink_to(Path(source).resolve())
         masks = out / "masks" / f"seed{seed:03d}"
         masks.mkdir(parents=True, exist_ok=True)
-        # the official code renames the mask file, so look it up by the video's number (as in notebook 01)
+        # the official code renames the mask file, so look it up by the video's number (as in notebook 2)
         todo = [v for v in sorted(gen_links.glob("*.mp4")) if not list(masks.glob(f"{v.name[:4]}_*"))]
         Parallel(n_jobs=N_PROCESSES)(delayed(generate_mask)(str(v), str(masks / v.name), is_real=False) for v in todo)
         process_videos(real_folder=str(real_links), generated_folder=str(gen_links),

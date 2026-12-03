@@ -54,7 +54,7 @@ def gains(choice, pool, true):
     return true[np.arange(len(true)), verdict.argmax(1)] - true.mean(1)
 
 
-# 24B: the tuning data, as in notebooks 03b and 04
+# 24B: the tuning data, as in notebooks 6 and 7
 table_24b = pd.read_csv(PROJECT.parent / "external/GeoPhys/data/magi_v2v_16_per_seed_24fps.csv")
 scenarios_24b = list(table_24b["scenario_id"])
 true_24b = table_24b.iloc[:, 1:17].to_numpy()
