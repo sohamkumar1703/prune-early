@@ -1,7 +1,7 @@
 """Table 5. Can the judge decide even earlier, from MAGI-1's guesses of the first second before it is finished?
 Follows the fixed test rule in outputs/early_guesses/test_rule.txt. Run check_preview.py first.
 
-    N=8 python analysis/preview_results.py
+    python analysis/preview_results.py
 
 Guesses at noise levels t = 0.02, 0.10 and 0.30, and t = 1.00 (the finished first second of the main run).
 Writes outputs/early_guesses/preview_results_8.txt and preview_judge_scores_8.csv
@@ -20,9 +20,9 @@ from prune_early import frozen_judge as fj        # noqa: E402  frozen, do not e
 PREVIEWS = PROJECT / "data/early_guesses/preview_4.5B"
 MAIN_VIDEOS = PROJECT / "data/videos/distill_4.5B"
 OUT = PROJECT / "outputs/early_guesses"
-N = int(__import__("os").environ.get("N", 4))   # N=8: seeds 0-7, Table 5 of the report
+N = int(__import__("os").environ.get("N", 8))   # seeds 0 to N-1, 8 is Table 5 of the report
 SEEDS = list(range(N))
-SUFFIX = "" if N == 4 else f"_{N}"
+SUFFIX = f"_{N}"
 LEVELS = ["0.02", "0.10", "0.30", "1.00"]
 N_BOOT = 10000
 
