@@ -348,7 +348,7 @@ A training-free judge that keeps the candidates whose first-second motion agrees
 
 \section{Thought Experiment on Compute}\label{sec:compute}
 
-\paragraph{Actual use.} The 2,112 test videos took 1,405 A100-hours, the guesses of Q5 109, Proprio 13, VideoScore2 with reruns 17 and the stopping test 11, 1,554 in all plus \tbd{?} of TRAJAN, \$4,259 at \$2.74 per A100-hour (AWS) before TRAJAN.
+\paragraph{Actual use.} The 2,112 test videos took 1,405 A100-hours, the guesses of Q5 109, Proprio 13, VideoScore2 with reruns 17, the stopping test 11 and TRAJAN about 2 (1.8\,s per video over 4,224 videos), 1,556 in all, \$4,264 at \$2.74 per A100-hour (AWS).
 
 \paragraph{With extra credits.} With \$450 (164 A100-hours) we would extend stopping for real to fresh seeds on 59 of the 66 center experiments, at 4.15 videos each. With \$1,000 (365 hours) we would cover all 66 and prune at the $\tau=0.3$ guess, 2.9 videos each.
 
