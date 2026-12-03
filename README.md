@@ -109,7 +109,7 @@ The finished video is in `results/final/`, the first seconds in `results/first_s
 ```
 prune_early/       the judge, an installable Python library with the prune-early command
 scripts/           setup_magi.sh and prune_magi.sh, the method with MAGI-1 on a CUDA GPU
-get_started/       notebooks 1 to 8, a guided tour from the benchmark to choosing and testing the judge
+get_started/       notebooks 1 to 7, a guided tour from the benchmark to choosing and testing the judge
 figures/           images for this page
 paper/             what produced the paper's results
   report/          the paper (LaTeX source and PDF)
@@ -119,7 +119,7 @@ paper/             what produced the paper's results
   poster/          the poster (PDF)
 ```
 
-`prune_early/frozen_judge.py` and `frozen_judge.json` are the frozen judge. They have not changed since the judge was chosen, before any test video existed. Because they are frozen, `frozen_judge.json` still calls notebook 6 by its earlier name, 03b.
+`prune_early/frozen_judge.py` and `frozen_judge.json` are the frozen judge. They have not changed since the judge was chosen, before any test video existed. Because they are frozen, `frozen_judge.json` still calls notebook 5 by its earlier name, 03b.
 
 ## 6. Acknowledgements
 
