@@ -1,5 +1,5 @@
 """Make the MAGI-1 inputs for every Physics-IQ Verified scenario: a prefix video and a prompt.
-Needs the Physics-IQ Verified data (paper/notebooks/01_score_videos.ipynb downloads it).
+Needs the Physics-IQ Verified data (get_started/01_score_videos.ipynb downloads it).
 
     python generation/make_inputs.py                # writes data/inputs/prefix/*.mp4 and data/inputs/prompts.csv
 

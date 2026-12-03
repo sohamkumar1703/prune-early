@@ -14,3 +14,7 @@ __pycache__/
 /F26*.pdf
 /magi_upload.zip
 /archive/local_only/
+
+# Poster build files stay local, only the PDF is published
+/paper/poster/*
+!/paper/poster/poster.pdf
