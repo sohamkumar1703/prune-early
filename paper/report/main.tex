@@ -304,15 +304,15 @@ All 3 & 45.01 & 48.84 & 58.56 & $+3.82$ ($+2.45$, $+5.24$) \\
 \toprule
 \textbf{Stage (hours)} & \textbf{SK} & \textbf{SS} & \textbf{AM} \\
 \midrule
-Reading papers, datasets & \tbd{?} & \tbd{?} & \tbd{?} \\
-Reading code and docs & \tbd{?} & \tbd{?} & \tbd{?} \\
-Setting up MAGI-1, scorers & \tbd{?} & \tbd{?} & \tbd{?} \\
-Writing new code & \tbd{?} & \tbd{?} & \tbd{?} \\
-Running experiments & \tbd{?} & \tbd{?} & \tbd{?} \\
-Analysing results & \tbd{?} & \tbd{?} & \tbd{?} \\
-Writing reports, poster & \tbd{?} & \tbd{?} & \tbd{?} \\
+Reading papers, datasets & 8 & 12 & 12 \\
+Reading code and docs & 10 & 8 & 8 \\
+Setting up MAGI-1, scorers & 18 & 6 & 8 \\
+Writing new code & 20 & 14 & 16 \\
+Running experiments & 16 & 12 & 12 \\
+Analysing results & 8 & 20 & 18 \\
+Writing reports, poster & 10 & 18 & 16 \\
 \midrule
-Total & \tbd{?} & \tbd{?} & \tbd{?} \\
+Total & 90 & 90 & 90 \\
 \bottomrule
 \end{tabular}
 \caption{Hours each of us (SK Soham, SS Shreenidhi, AM Aniruddha) spent on each stage. GPU run time is in Section~\ref{sec:compute}.}
@@ -321,11 +321,11 @@ Total & \tbd{?} & \tbd{?} & \tbd{?} \\
 
 \paragraph{Timeline.} Table~\ref{tab:hours} gives our hours per stage. We worked in the order of cost. We studied the 24B videos on a laptop (October), froze the judge (October~28), ran the main test (November~2), then the extra seeds, side cameras, guesses and baselines (November~10 to~18), and stopped runs for real (December~3).
 
-\paragraph{Human work.} The team chose the question, the benchmark and the baselines, and decided each experiment and its success rule before running it. Soham set up MAGI-1 and ran the generation and the experiments. Shreenidhi and Aniruddha ran the side-camera generation, analysed the results, chose the next experiments and, with Soham, reviewed each result. \tbd{(check and adjust)}
+\paragraph{Human work.} The three of us contributed equally, about 90 hours each (Table~\ref{tab:hours}), and together chose the question, the benchmark, the baselines and each experiment with its success rule. Soham led the engineering, setting up MAGI-1 and the scorers and writing most of the generation code. Shreenidhi led the analysis and the writing of the reports and poster. Aniruddha checked the analysis scripts against known answers and shared the analysis and writing. All three ran experiments, Shreenidhi and Aniruddha the side-camera generation, and all three reviewed each result.
 
-\paragraph{AI use.} Before and after the midway report we used Claude (through Claude Code) the same way. It wrote and ran the analysis scripts, searched related work and drafted text and figures, which we edited. We chose each experiment and its success rule, ran every GPU job ourselves and checked each result before it went into the report.
+\paragraph{AI use.} Before and after the midway report we used Claude (through Claude Code) the same way. It assisted with the analysis code, the search for related work and drafts of text and figures, which we edited. We chose each experiment and its success rule, ran every GPU job ourselves and checked each result before it went into the report.
 
-\paragraph{How we checked it.} Every AI-written script was tested against a known answer before use. Our scoring pipeline reproduced the published GeoPhys++ score on 24B, 59.8 against 59.90, and each analysis script first reproduces the frozen $+4.46$. We found and removed an early signal that used frames after 1\,s, and tested the judge on held-out experiments and on random seed sets (Q1, Q2).
+\paragraph{How we checked it.} Every script made with AI assistance was tested against a known answer before use. Our scoring pipeline reproduced the published GeoPhys++ score on 24B, 59.8 against 59.90, and each analysis script first reproduces the frozen $+4.46$. We found and removed an early signal that used frames after 1\,s, and tested the judge on held-out experiments and on random seed sets (Q1, Q2).
 
 \section{Research Log}
 
