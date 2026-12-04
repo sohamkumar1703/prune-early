@@ -1,21 +1,42 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "prune-early"
 version = "1.0.0"
-description = "Decide which video-generation candidates to finish, from their first second"
-readme = "README.md"
-license = { text = "MIT" }
-requires-python = ">=3.10"
+description = "Pick which video-generation candidates to finish from their first second, and stop the rest early"
+readme = "prune_early/README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
 authors = [
     { name = "Soham Kumar" },
     { name = "Shreenidhi Sathyanarayanan" },
     { name = "Aniruddha Mukherjee" },
 ]
-dependencies = ["numpy", "opencv-python-headless"]
+keywords = ["video generation", "best-of-n", "verifier", "physics", "MAGI-1", "autoregressive", "pruning"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Multimedia :: Video",
+    "Typing :: Typed",
+]
+dependencies = ["numpy>=1.21", "opencv-python-headless>=4.5"]
 
+[project.optional-dependencies]
+exact = ["opencv-python-headless==5.0.0.93"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/sohamkumar1703/prune-early"
+Paper = "https://github.com/sohamkumar1703/prune-early/blob/main/paper/report/main.pdf"
+Issues = "https://github.com/sohamkumar1703/prune-early/issues"
 
 [project.scripts]
 prune-early = "prune_early.cli:main"
@@ -24,4 +45,10 @@ prune-early = "prune_early.cli:main"
 packages = ["prune_early"]
 
 [tool.setuptools.package-data]
-prune_early = ["frozen_judge.json"]
+prune_early = ["frozen_judge.json", "py.typed"]
+
+[tool.setuptools.exclude-package-data]
+prune_early = ["README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

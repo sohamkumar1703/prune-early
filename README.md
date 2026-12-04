@@ -13,7 +13,7 @@ Generate several videos, stop each after its **first second**, and finish only t
 
 ## Latest News
 
-- **Dec 2026.** Code, paper and poster released. `prune_early` installs with pip, and `scripts/prune_magi.sh` runs the whole method with MAGI-1.
+- **Dec 2026.** Code, paper and poster released. `pip install prune-early` installs the judge, and `scripts/prune_magi.sh` runs the whole method with MAGI-1.
 
 ## 1. About
 
@@ -54,28 +54,22 @@ Picks on three test scenarios, with the Physics-IQ score of each pick. The last 
 
 ## 4. Quick start
 
-Everything runs on Linux. The judge itself needs only a CPU. Generating videos with MAGI-1 needs an NVIDIA GPU with at least 40 GB of memory (we used A100 40 GB) and [conda](https://docs.conda.io/en/latest/miniconda.html).
-
 ### 4.1 Install the judge
 
-```bash
-git clone https://github.com/sohamkumar1703/prune-early.git
-```
+The judge runs on any computer with Python 3.9 or newer (Linux, macOS or Windows) and needs only a CPU.
 
 ```bash
-cd prune-early
+pip install prune-early
 ```
 
-```bash
-pip install -e .
-```
+Add `[exact]` (`pip install "prune-early[exact]"`) to get exactly the paper's scores, with the OpenCV version we used.
 
 ### 4.2 Judge candidates you already have
 
-Give it the candidates of **one** prompt, as whole videos or just their first second. It prints which ones to finish.
+Give it the candidates of **one** prompt, as a folder, a pattern or a list of videos. Whole videos or just their first second both work. It prints which ones to finish.
 
 ```bash
-prune-early seed0.mp4 seed1.mp4 seed2.mp4 seed3.mp4 --keep 1
+prune-early candidates/ --keep 1
 ```
 
 The same from Python.
@@ -83,12 +77,20 @@ The same from Python.
 ```python
 import prune_early
 
-paths = ["seed0.mp4", "seed1.mp4", "seed2.mp4", "seed3.mp4"]
-scores = prune_early.score(paths)       # one score per candidate, higher is better
-keep = prune_early.keep(paths, k=1)     # indices of the candidates to finish
+choice = prune_early.judge("candidates/", keep=1)
+print(choice)          # rank, score and finish or stop for each candidate
+choice.best            # the candidate to finish
 ```
 
+Run `prune-early --help` for more options, such as `--json` for scripts. The [package page](prune_early/README.md) has the full guide.
+
 ### 4.3 Generate with MAGI-1 and prune early
+
+This part runs on Linux with an NVIDIA GPU with at least 40 GB of memory (we used A100 40 GB) and [conda](https://docs.conda.io/en/latest/miniconda.html). It needs the repository.
+
+```bash
+git clone https://github.com/sohamkumar1703/prune-early.git && cd prune-early
+```
 
 One-time setup. It makes a conda environment `magi`, clones MAGI-1 into `external/` and downloads about 36 GB of weights.
 
@@ -107,7 +109,8 @@ The finished video is in `results/final/`, the first seconds in `results/first_s
 ## 5. Repository
 
 ```
-prune_early/       the judge, an installable Python library with the prune-early command
+prune_early/       the judge, the prune-early package on PyPI with its command
+tests/             tests of the package on small synthetic videos
 scripts/           setup_magi.sh, prune_magi.sh (the method with MAGI-1 on a CUDA GPU) and magi_resume.py
 get_started/       notebooks 1 to 7, a guided tour from the benchmark to choosing and testing the judge
 figures/           images for this page
