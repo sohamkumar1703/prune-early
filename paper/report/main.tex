@@ -231,7 +231,9 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 
 \subsection*{Q3. Does pruning beat best-of-$M$ at equal cost?}
 
-\paragraph{Pruning against best-of-$M$.} Best-of-$M$ averages over all subsets of $M$, interpolated between whole $M$. Keeping 1 to 4 scores above GeoPhys++ best-of-$M$ at the same budget, 2.8 to 3.9 A100-hours (Figure~\ref{fig:curve}). Keeping 1 of 8 costs 2.8 A100-hours and gains $+1.87$ ($+0.47$ to $+3.36$) over best-of-$M$ picked by our own judge. Against it only keeping 1 or 2 wins, and as our judge reads only the first second, its best-of-8 is the same pick at 1.9 times the cost. Starting 8 and stopping early gives more options than finishing 4.
+\paragraph{Against GeoPhys++.} Best-of-$M$ averages over all subsets of $M$, interpolated between whole $M$. Keeping 1 to 4 scores above GeoPhys++ best-of-$M$ at the same budget, 2.8 to 3.9 A100-hours (Figure~\ref{fig:curve}). Starting 8 and stopping early gives more options than finishing 4.
+
+\paragraph{Against our own judge.} Keeping 1 of 8 gains $+1.87$ ($+0.47$ to $+3.36$) over best-of-$M$ picked by our judge at the same 2.8 A100-hours, and keeping 2 also wins. Our judge reads only the first second, so its best-of-8 is the same pick as keeping 1, at 1.9 times the cost.
 
 \paragraph{Keeping more.} Quality falls as more are kept, from 48.97 with 1 to 48.10 with 2 and 46.65 with 4 (Table~\ref{tab:k}), since each extra survivor ranks lower in the judge's order. Keeping 1 gives both the highest quality and the largest saving.
 
