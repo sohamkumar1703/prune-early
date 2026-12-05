@@ -122,6 +122,10 @@ plt.rcParams.update({"font.size": 8})          # drawn at column width, so the t
 fig, axis = plt.subplots(figsize=(3.4, 2.5))
 part = curve[curve["mode"] == "resume"]            # the figure shows survivors that keep running (restart is in curve.csv)
 axis.plot(part.cost_full_videos, part.pruned, "-o", ms=4, label="Prune at 1 s")
+for keep, offset, align in ((1, (-5, 0), "right"), (4, (0, 6), "center"), (8, (0, -11), "center")):
+    point = part[part.keep == keep].iloc[0]
+    axis.annotate(f"Top {keep}", (point.cost_full_videos, point.pruned), xytext=offset, textcoords="offset points",
+                  ha=align, va="center", fontsize=7, color="tab:blue")
 axis.plot(range(1, c + 1), [full[m].mean() for m in range(1, c + 1)], "-s", ms=4, color="gray", label="Best-of-M (GeoPhys++)")
 baseline = folder / "judge_baseline.txt"       # best-of-M picked by our own judge, written by analysis/judge_baseline.py
 if baseline.exists():
