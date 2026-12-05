@@ -61,6 +61,7 @@ for path in videos.glob("gpu*/timing.csv"):
             seconds.append((float(row["seconds_when_each_chunk_ready"].split("/")[0]), float(row["seconds_total"])))
 seconds = np.array(seconds)
 f = seconds[:, 0].sum() / seconds[:, 1].sum()
+hours = seconds[:, 1].mean() / 3600            # A100-hours of one full video, for the figure's x-axis
 
 random_pick = true.mean(1)
 order = np.argsort(-judge, axis=1, kind="stable")
@@ -79,6 +80,7 @@ same = (order[:, 0] == np.array([geophys_pick(i, np.arange(c)) for i in rows])).
 gap = geophys_full - judge_pick
 low, high = interval(gap)
 lines = [f"{n} scenarios x {c} seeds | first chunk = {f:.3f} of a full video | members: {members is not None}",
+         f"one full video = {hours * 60:.1f} A100-minutes over {len(seconds)} runs",
          f"random                       {random_pick.mean():6.2f}",
          line("judge at 1 s", judge_pick), line("GeoPhys++ at 5 s", geophys_full),
          f"oracle                       {oracle.mean():6.2f}",
@@ -121,18 +123,18 @@ print(text)
 plt.rcParams.update({"font.size": 8})          # drawn at column width, so the text prints at its true size
 fig, axis = plt.subplots(figsize=(3.4, 2.5))
 part = curve[curve["mode"] == "resume"]            # the figure shows survivors that keep running (restart is in curve.csv)
-axis.plot(part.cost_full_videos, part.pruned, "-o", ms=4, label="Prune at 1 s")
+axis.plot(part.cost_full_videos * hours, part.pruned, "-o", ms=4, label="Prune at 1 s")
 for keep, offset, align in ((1, (-5, 0), "right"), (4, (0, 6), "center"), (8, (0, -11), "center")):
     point = part[part.keep == keep].iloc[0]
-    axis.annotate(f"Top {keep}", (point.cost_full_videos, point.pruned), xytext=offset, textcoords="offset points",
+    axis.annotate(f"Top {keep}", (point.cost_full_videos * hours, point.pruned), xytext=offset, textcoords="offset points",
                   ha=align, va="center", fontsize=7, color="tab:blue")
-axis.plot(range(1, c + 1), [full[m].mean() for m in range(1, c + 1)], "-s", ms=4, color="gray", label="Best-of-M (GeoPhys++)")
+axis.plot(np.arange(1, c + 1) * hours, [full[m].mean() for m in range(1, c + 1)], "-s", ms=4, color="gray", label="Best-of-M (GeoPhys++)")
 baseline = folder / "judge_baseline.txt"       # best-of-M picked by our own judge, written by analysis/judge_baseline.py
 if baseline.exists():
     ours = [float(v.split()[1]) for v in baseline.read_text().split("\n")[0].split(": ")[1].split(", ")]
-    axis.plot(range(1, c + 1), ours, "--^", ms=4, color="tab:orange", label="Best-of-M (our judge)")
+    axis.plot(np.arange(1, c + 1) * hours, ours, "--^", ms=4, color="tab:orange", label="Best-of-M (our judge)")
 axis.axhline(oracle.mean(), color="gray", ls=":", label="Oracle")
-axis.set_xlabel("GPU compute (full videos)")
+axis.set_xlabel("GPU time per scenario (A100-hours)")
 axis.set_ylabel("Physics-IQ score of the pick")
 axis.spines[["top", "right"]].set_visible(False)
 axis.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0, 0.88))

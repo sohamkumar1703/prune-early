@@ -1,4 +1,5 @@
 66 scenarios x 8 seeds | first chunk = 0.451 of a full video | members: True
+one full video = 39.9 A100-minutes over 528 runs
 random                        44.51
 judge at 1 s                  48.97   gain +4.46 [+2.49, +6.61]
 GeoPhys++ at 5 s              46.00   gain +1.50 [-0.92, +3.90]
