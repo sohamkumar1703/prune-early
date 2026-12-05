@@ -1,0 +1,26 @@
+Physics-IQ on the first second (24 frames) as an early oracle, against the frozen judge.
+The early oracle scores each candidate's first second against the REAL first second, so it is not a
+usable judge. Every pick is graded by the official 5 s Physics-IQ score. 95% CI resampling experiments.
+
+MAGI-1 24B, all cameras: 198 scenarios (66 experiments) x 16 candidates
+  pick                               Physics-IQ (5 s)     gain over random (95% CI)
+  Random                                        50.71
+  Our judge, 1 s (frozen)                       53.48     +2.77 [ +1.47,  +4.08]
+  Physics-IQ at 1 s (early oracle)              57.65     +6.94 [ +5.13,  +8.84]
+  Oracle, 5 s                                   65.13    +14.42 [+12.56, +16.31]
+  early oracle minus our judge      +4.17 [+2.29, +6.17], better in 114, worse in 55, same score in 29 scenarios
+  same pick in 13% of scenarios
+  within-scenario Spearman with the 5 s score: early oracle 0.449 [0.399, 0.502], our judge 0.204 [0.150, 0.259]
+  within-scenario Spearman of our judge with the 1 s score: 0.339 [0.275, 0.402]
+
+MAGI-1 4.5B, center camera (the paper's main test): 66 scenarios (66 experiments) x 8 candidates
+  pick                               Physics-IQ (5 s)     gain over random (95% CI)
+  Random                                        44.51
+  Our judge, 1 s (frozen)                       48.97     +4.46 [ +2.49,  +6.61]
+  Physics-IQ at 1 s (early oracle)              52.77     +8.26 [ +5.76, +10.82]
+  Oracle, 5 s                                   58.76    +14.26 [+12.05, +16.65]
+  early oracle minus our judge      +3.80 [+0.65, +6.87], better in 35, worse in 14, same score in 17 scenarios
+  same pick in 26% of scenarios
+  within-scenario Spearman with the 5 s score: early oracle 0.586 [0.503, 0.665], our judge 0.285 [0.183, 0.388]
+  within-scenario Spearman of our judge with the 1 s score: 0.390 [0.284, 0.492]
+

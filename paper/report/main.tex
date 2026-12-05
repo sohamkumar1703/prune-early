@@ -151,7 +151,7 @@ Oracle & 65.13 & 58.76 & $+0.15$ \\
 
 \subsection*{Q1. Does the first-second judge beat a random pick and the published verifiers?}
 
-\paragraph{Judging at 1\,s.} On 4.5B the frozen judge gains $+4.46$ ($+2.49$ to $+6.61$) over a random pick, 31\% of the oracle's headroom (Table~\ref{tab:main}). Because the judge was chosen on the same 66 experiments with 24B, we also chose signals on half of them and tested on the other half, over 10 random splits, and gained $+4.05$ ($+2.26$ to $+5.93$).
+\paragraph{Judging at 1\,s.} On 4.5B the frozen judge gains $+4.46$ ($+2.49$ to $+6.61$) over a random pick, 31\% of the oracle's headroom (Table~\ref{tab:main}). Because the judge was chosen on the same 66 experiments with 24B, we also chose signals on half of them and tested on the other half, over 10 random splits, and gained $+4.05$ ($+2.26$ to $+5.93$). The signal search on 24B reached a mean within-scenario Spearman correlation of 0.216 with the released scores. On 4.5B the judge's ranking agrees with Physics-IQ at 0.285 (0.18 to 0.39) over 5\,s and at 0.390 (0.28 to 0.49) over the first second.
 
 \paragraph{Why consensus works.} Each consensus signal alone beats moving area, and the sum of all three does best. Errors such as flicker or a frozen object tend to differ between seeds, so motion that the seeds share is more often right. Consensus still prefers moving candidates (Table~\ref{tab:main}, last column), and always picking the stillest candidate loses 3.39 points.
 
@@ -233,7 +233,7 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 
 \paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU, against 166 A100-minutes of generation, so the saving stays at 48\%. With one GPU per candidate, 7 of the 8 GPUs are free after 18 minutes, and the kept run ends at about the time an uninterrupted one would.
 
-\subsection*{Q4. Does the recipe carry to other model families?}
+\subsection*{Q4. Does the recipe carry to other families?}
 
 \paragraph{Other families.} \href{https://huggingface.co/datasets/yongyizang/physicsiq-candidates}{Public candidates} of Wan~2.2 (A14B and 5B) and Cosmos3 (32B and 8B) generate whole clips at once, so they test selection only. The recipe transfers. With signals reselected on the larger model of each family by the same greedy search, the smaller one gains $+2.60$ ($+0.87$ to $+4.57$) for Wan~2.2 and $+0.78$ ($-0.46$ to $+2.05$) for Cosmos3.
 
@@ -279,11 +279,11 @@ All 3 & 45.01 & 48.84 & 58.56 & $+3.82$ ($+2.45$, $+5.24$) \\
 
 \subsection*{Q6. Does it hold on the side cameras?}
 
-\paragraph{Side cameras.} We generated 8 candidates for all 132 left and right scenarios and applied the frozen judge unchanged. It gains on every view, with every interval above zero, and $+3.82$ over all 198 scenarios (Table~\ref{tab:views}). Its signals compare candidates of the same scenario with each other, so the camera makes no difference.
+\paragraph{Side cameras.} We generated 8 candidates for all 132 left and right scenarios and applied the frozen judge unchanged. It gains on every view, with every interval above zero, and $+3.82$ over all 198 scenarios (Table~\ref{tab:views}). Its signals compare candidates of the same scenario, so the camera makes no difference.
 
 \section{Code Overview}
 
-\path{prune_early/} holds the judge as an installable library, \path{scripts/} runs it with MAGI-1, \path{get_started/} holds seven notebooks that go from the benchmark to judging our videos, and \path{paper/} holds the GPU scripts that made our videos (\path{generation/}) and the scripts that score them and build every table (\path{analysis/}). Line numbers refer to the public code at \url{https://github.com/sohamkumar1703/prune-early}. The README shows how to install the judge and run it with MAGI-1.
+\path{prune_early/} holds the judge as an installable library, \path{scripts/} runs it with MAGI-1, \path{get_started/} holds seven notebooks that go from the benchmark to judging our videos, and \path{paper/} holds the GPU scripts that made our videos (\path{generation/}) and the scripts that score them and build every table (\path{analysis/}). Line numbers refer to the public code at \url{https://github.com/sohamkumar1703/prune-early}. The README shows how to install and run it.
 
 \paragraph{The judge (ours).} \path{prune_early/early_signals.py} lines 68--91 build the motion grid and lines 120--149 the pool of 11 signals. In \path{prune_early/frozen_judge.py}, lines 36--49 compute the three signals, 52--57 the rescaling and 60--72 the score and top-$K$ choice, with settings in \path{frozen_judge.json}, unchanged since October~28.
 
@@ -326,17 +326,17 @@ Total & 90 & 90 & 90 \\
 
 \paragraph{AI use.} Before and after the midway report we used Claude (through Claude Code) the same way. It assisted with the analysis code, the search for related work and drafts of text and figures, which we edited. We chose each experiment and its success rule, ran every GPU job ourselves and checked each result before it went into the report.
 
-\paragraph{How we checked it.} Every script made with AI assistance was tested against a known answer before use. Our scoring pipeline reproduced the published GeoPhys++ score (Table~\ref{tab:repl}), and each analysis script first reproduces the frozen $+4.46$. We found and removed an early signal that used frames after 1\,s, and tested the judge on held-out experiments and on random seed sets (Q1, Q2).
+\paragraph{How we checked it.} Every script made with AI assistance was tested against a known answer before use. Our scoring pipeline reproduced the published GeoPhys++ score (Table~\ref{tab:repl}), and each analysis script first reproduces the frozen $+4.46$. We found and removed an early signal that used frames after 1\,s, and tested the judge on held-out experiments and random seed sets.
 
 \section{Research Log}
 
 \paragraph{From plan to result.} Everything in the proposal was done, and pruning, planned as optional, became a main result (Q3). Q4 to Q6 each test whether the result depends on one choice we made.
 
-\paragraph{A leak we caught.} Our first strong signal compared image patches with the real video after the switch point, which a real judge never has. We removed it and rebuilt the pool from motion alone, where the simpler consensus won.
+\paragraph{A leak we caught.} Our first strong signal compared image patches with the real video after the switch point, which a real judge never has. We removed it and rebuilt the pool from motion alone, where consensus won.
 
 \paragraph{Running MAGI-1.} MAGI-1 needs flash-attn, which has no prebuilt package for its PyTorch, so we compiled it against a CUDA 12.4 toolkit installed in our own folder, without admin rights. The first run in each process reaches its first second about 80\,s later than the rest, so all timings are means over many runs.
 
-\paragraph{Two scorers.} GeoPhys's released scores run higher than the official scorer, 65.51 against 59.8 for the same picks. We had chosen the judge on them, but rather than retune we regraded all 3,168 24B videos with the official scorer, so all results share one scorer. Our pipeline reproduces the published GeoPhys++ result (Table~\ref{tab:repl}).
+\paragraph{Two scorers.} GeoPhys's released scores run higher than the official scorer, 65.51 against 59.8 for the same picks. We had chosen the judge on them, but rather than retune we regraded all 3,168 24B videos with the official scorer, so all results share one scorer. Our pipeline reproduces GeoPhys++ (Table~\ref{tab:repl}).
 
 \begin{table}[h]
 \centering\small
@@ -355,7 +355,7 @@ Official Physics-IQ Verified score & 59.90 & 59.79 \\
 
 \paragraph{Recording the guesses.} The guess recorder stops right after the $\tau=0.3$ guess, the last one it needs, since $\tau=1$ is the finished first second. The ready times in Table~\ref{tab:preview} come from seeds 0 to 3.
 
-\paragraph{Stopping for real.} MAGI-1 keeps a run's progress only in memory and runs it to the end, so we step its denoising ourselves, save the latents after the first second, and on resume rebuild the attention cache of the input video. \path{generation/stop_test.py} does this for 4 center experiments with seeds 0 to 7 on one A100. It pauses each seed after its first second (a 72\,MB state, saved in 0.2\,s) and resumes only the judge's pick. All 4 resumed videos are the same file as the main run, and the measured saving is 47.1\%, close to the projected 48\%.
+\paragraph{Stopping for real.} MAGI-1 keeps a run's progress only in memory and runs it to the end, so we step its denoising ourselves, save the latents after the first second, and on resume rebuild the attention cache of the input video. \path{generation/stop_test.py} does this for 4 center experiments with seeds 0 to 7 on one A100. It pauses each seed after its first second (a 72\,MB state, saved in 0.2\,s) and resumes only the judge's pick. All 4 resumed videos are the same file as the main run, and the measured saving is 47.1\%, against 48\% projected.
 
 \section{Conclusion}
 
