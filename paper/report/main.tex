@@ -26,7 +26,7 @@
 
 Video generators are starting to serve as world simulators, to plan robot actions and to make training data for them. A robot that learns from a video where a cup falls too slowly or passes through the table learns the wrong physics, and such errors are common. On Physics-IQ Verified~\citep{physiqverified}, where a second real recording scores 100, a typical MAGI-1 4.5B video scores 45.
 
-Best-of-$N$ is a simple fix that needs no retraining~\citep{wmreward,geophys}. The generator makes $N$ versions of the same video, and a verifier keeps the most realistic one. On the released MAGI-1 24B videos of the GeoPhys study~\citep{geophys}, an oracle that picks the best of 16 versions scores 65 against 51 for a random one, so selection has a lot of room.
+Best-of-$N$ is a simple fix that needs no retraining~\citep{wmreward,geophys}. The generator makes $N$ versions of the same video, and a verifier keeps the most realistic one. On GeoPhys's released MAGI-1 24B videos~\citep{geophys}, an oracle that picks the best of 16 versions scores 65 against 51 for a random one, so selection has a lot of room.
 
 The cost is the problem. Verifiers score finished videos, so all $N$ versions are generated to the end. One 5\,s video from MAGI-1 4.5B~\citep{magi1} takes 39.9 GPU-minutes on an A100, so best-of-16 costs over 10 GPU-hours per clip, and a stronger search is a more expensive one. MAGI-1 generates one chunk at a time, and its first second is ready after 18.0 minutes. A judge that decides at that point could stop the weak versions and finish only the best (Figure~\ref{fig:overview}).
 
@@ -82,7 +82,7 @@ We chose the judge on the public 24B videos, froze it, and tested it on 2,112 ne
 
 \paragraph{Test videos.} We generated our own candidates with MAGI-1 4.5B-distill from the real video before the switch point and the benchmark's text prompt. The test set has 16 seeds for the center camera of all 66 experiments and 8 seeds for the 132 left and right scenarios, 2,112 videos.
 
-\paragraph{Task.} For each scenario a generator produces $N$ candidates $x_1,\dots,x_N$, one chunk of about 1\,s at a time. A judge scores each candidate from its first $t$ seconds, $s(x_i^{1:t})$, with $t=1$\,s by default, and keeps the $K$ highest. With $K=1$ this picks the final video. With $K>1$ the survivors are finished, and we report their mean score.
+\paragraph{Task.} For each scenario a generator produces $N$ candidates $x_1,\dots,x_N$, one chunk of about 1\,s at a time. A judge scores each candidate from its first $t$ seconds, $s(x_i^{1:t})$, with $t=1$\,s by default, and keeps the $K$ highest. With $K=1$ this picks the final video. With $K>1$ the survivors finish and we report their mean score.
 
 \paragraph{Metrics.} \emph{Quality} is the official Physics-IQ Verified score of the kept video. It compares where things move in the generated continuation and in a second real recording, using three motion-mask measures and a pixel error, scaled so that the second real recording scores 100. \emph{Gain} is the quality of the pick minus the mean quality of all $N$ candidates, the expected quality of a random pick. We give 95\% bootstrap intervals that resample whole experiments. \emph{Saved} is the share of GPU time that pruning avoids.
 
@@ -110,7 +110,7 @@ Figure~\ref{fig:overview} shows the whole method. The top row is the generation 
 
 \paragraph{Baselines.} A random pick is the main baseline and an oracle that picks with the true score is the ceiling. The simplest early judges use one signal each, \emph{moving area} (as in VBench), which also rewards flicker, or one consensus signal. For pruning, the baseline is best-of-$M$ at equal compute.
 
-\paragraph{Verifiers at 1\,s.} Stronger baselines are five published verifiers, given only the first second and untuned. GeoPhys++ fuses features of the first 12 frames, V-JEPA~2 predicts each half second from the 2\,s before it, VideoScore2 rates 8 frames, TRAJAN rebuilds point tracks over 24 frames, and Proprio re-noises the first chunk at 4 noise levels. GeoPhys++ also judges the full 5\,s. We implemented Proprio from its paper, for 4.5B only.
+\paragraph{Verifiers at 1\,s.} Stronger baselines are five published verifiers, given only the first second and untuned. GeoPhys++ fuses features of the first 12 frames, V-JEPA~2 predicts each half second from the 2\,s before it, VideoScore2 rates 8 frames, TRAJAN rebuilds point tracks over 24 frames, and Proprio re-noises the first chunk at 4 noise levels. GeoPhys++ also judges the full 5\,s. We implemented Proprio from its paper.
 
 \paragraph{Pruning cost.} We ran every candidate to the end and logged when each chunk was ready, decoding included. Pruning then costs all $N$ candidates up to the first second plus the rest of the $K$ kept, $N f + K(1-f)$ full videos, where $f=0.451$ is the measured share of a run spent on the first second.
 
@@ -118,7 +118,7 @@ Figure~\ref{fig:overview} shows the whole method. The top row is the generation 
 
 \section{Experiments}
 
-Q1 tests the bet, Q2 and Q3 its worth as candidates and compute grow, and Q4 to Q6 whether it depends on the model family, the whole first second or the camera. Each test rule fixed one main number before its videos were scored, and a yes needs its 95\% interval above zero.
+Q1 tests the bet, Q2 and Q3 its worth as candidates and compute grow, and Q4 to Q6 whether it depends on the model family, the whole first second or the camera. Each test rule fixed one main number before its videos were scored, and a yes needs its 95\% interval above 0.
 
 \paragraph{Hardware and timing.} Generation ran on A100 40\,GB GPUs, one per video, with times averaged over 528 runs. Scoring, the judge and all analysis ran on a laptop with an Apple M5 CPU.
 
@@ -229,13 +229,13 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 \label{tab:k}
 \end{figure}
 
-\subsection*{Q3. Does pruning beat best-of-$M$ at equal compute?}
+\subsection*{Q3. Does pruning beat best-of-$M$ at equal cost?}
 
-\paragraph{Pruning against best-of-$M$.} Best-of-$M$ averages over all subsets of $M$ candidates, interpolated between whole $M$. Keeping 1 to 4 scores above GeoPhys++ best-of-$M$ at the same budget, 2.8 to 3.9 A100-hours (Figure~\ref{fig:curve}). Keeping 1 of 8 costs 2.8 A100-hours and gains $+1.87$ ($+0.47$ to $+3.36$) over best-of-$M$ picked by our own judge at that budget. Starting 8 and stopping early gives more options than finishing about 4.
+\paragraph{Pruning against best-of-$M$.} Best-of-$M$ averages over all subsets of $M$, interpolated between whole $M$. Keeping 1 to 4 scores above GeoPhys++ best-of-$M$ at the same budget, 2.8 to 3.9 A100-hours (Figure~\ref{fig:curve}). Keeping 1 of 8 costs 2.8 A100-hours and gains $+1.87$ ($+0.47$ to $+3.36$) over best-of-$M$ picked by our own judge. Against it only keeping 1 or 2 wins, and as our judge reads only the first second, its best-of-8 is the same pick at 1.9 times the cost. Starting 8 and stopping early gives more options than finishing 4.
 
 \paragraph{Keeping more.} Quality falls as more are kept, from 48.97 with 1 to 48.10 with 2 and 46.65 with 4 (Table~\ref{tab:k}), since each extra survivor ranks lower in the judge's order. Keeping 1 gives both the highest quality and the largest saving.
 
-\paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU, against 166 A100-minutes of generation, so the saving stays at 48\%. With one GPU per candidate, 7 of the 8 GPUs are free after 18 minutes, and the kept run ends at about the time an uninterrupted one would.
+\paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU, against 166 A100-minutes of generation, so the saving stays at 48\%. With one GPU per candidate, 7 of the 8 GPUs are free after 18 minutes, and the kept run ends when an uninterrupted one would.
 
 \subsection*{Q4. Does the recipe carry to other families?}
 
@@ -295,7 +295,7 @@ All 3 & 45.01 & 48.84 & 58.56 & $+3.82$ ($+2.45$, $+5.24$) \\
 
 \paragraph{Stopping and resuming (ours).} \path{scripts/magi_resume.py} lines 68--122 pause a MAGI-1 run after its first chunk, save it and resume it, and \path{scripts/prune_magi.py} lines 75--108 run the whole method.
 
-\paragraph{Evaluation (ours).} \path{analysis/evaluate_candidates.py} lines 53--93 run the official Physics-IQ scorer on every candidate, and \path{analysis/compare_main.py} lines 89--110 compute best-of-$M$ and the pruning curve. Each table is built by its own script in \path{analysis/}.
+\paragraph{Evaluation (ours).} \path{analysis/evaluate_candidates.py} lines 53--93 run the official Physics-IQ scorer on every candidate, and \path{analysis/compare_main.py} lines 92--116 compute best-of-$M$ and the pruning curve. Each table is built by its own script in \path{analysis/}.
 
 \paragraph{External code.} We use, without changes, the \href{https://github.com/google-deepmind/physics-IQ-benchmark}{Physics-IQ scorer}, \href{https://github.com/SandAI-org/MAGI-1}{MAGI-1}, \href{https://github.com/ChristianInterno/GeoPhys}{GeoPhys} (GeoPhys++), V-JEPA~2, VideoScore2 and \href{https://github.com/google-deepmind/tapnet}{TAPNet} (TRAJAN, whose demo code is copied in \path{generation/trajan_score.py} lines 39--51).
 
@@ -370,7 +370,7 @@ A training-free judge that keeps the candidates whose first-second motion agrees
 
 \paragraph{Actual use.} The 2,112 test videos took 1,405 A100-hours, the guesses of Q5 109, Proprio 13, VideoScore2 with reruns 17, the stopping test 11 and TRAJAN about 2, 1,556 in all, \$4,264 at \$2.74 per A100-hour, the \href{https://aws.amazon.com/ec2/pricing/on-demand/}{AWS on-demand} p4d.24xlarge price (\$21.96 for 8 A100s).
 
-\paragraph{With extra credits.} With \$450 (164 A100-hours) we would extend stopping for real to fresh seeds on 59 of the 66 center experiments, at 4.15 videos each. With \$1,000 (365 hours) we would cover all 66 and prune at the $\tau=0.3$ guess, 2.9 videos each. The first tests the gain on runs never finished, the second the 64\% saving of Q5.
+\paragraph{With extra credits.} With \$450 (164 A100-hours) we would extend stopping for real to fresh seeds on 59 of the 66 center experiments, at 4.15 videos each. With \$1,000 (365 hours) we would cover all 66 and prune at the $\tau=0.3$ guess, 2.9 videos each. These test the gain on unfinished runs and the 64\% saving of Q5.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
