@@ -121,22 +121,38 @@ text = "\n".join(lines) + "\n\n" + curve.round(3).to_string(index=False) + "\n"
 print(text)
 
 plt.rcParams.update({"font.size": 8})          # drawn at column width, so the text prints at its true size
-fig, axis = plt.subplots(figsize=(3.4, 2.5))
+fig, axis = plt.subplots(figsize=(3.4, 2.4))
 part = curve[curve["mode"] == "resume"]            # the figure shows survivors that keep running (restart is in curve.csv)
-axis.plot(part.cost_full_videos * hours, part.pruned, "-o", ms=4, label="Prune at 1 s")
-for keep, offset, align in ((1, (-5, 0), "right"), (4, (5, 7), "left"), (8, (0, 9), "center")):
-    point = part[part.keep == keep].iloc[0]
-    axis.annotate(f"Top {keep}", (point.cost_full_videos * hours, point.pruned), xytext=offset, textcoords="offset points",
-                  ha=align, va="center", fontsize=7, color="tab:blue")
-axis.plot(np.arange(1, c + 1) * hours, [full[m].mean() for m in range(1, c + 1)], "-s", ms=4, color="gray", label="Best-of-M (GeoPhys++)")
+share = lambda videos: np.asarray(videos) * hours     # GPU time in A100-hours per scenario
+base = random_pick.mean()                          # every line is shown as gain over a random pick
+lines = [(share(part.cost_full_videos), part.pruned - base, "-o", "tab:blue", "Prune at 1 s")]
+lines.append((share(np.arange(1, c + 1)), np.array([full[m].mean() for m in range(1, c + 1)]) - base, "-s", "gray",
+              "Best-of-M,\nGeoPhys++"))
 baseline = folder / "judge_baseline.txt"       # best-of-M picked by our own judge, written by analysis/judge_baseline.py
+ours = None
 if baseline.exists():
-    ours = [float(v.split()[1]) for v in baseline.read_text().split("\n")[0].split(": ")[1].split(", ")]
-    axis.plot(np.arange(1, c + 1) * hours, ours, "--^", ms=4, color="tab:orange", label="Best-of-M (our judge)")
-axis.axhline(oracle.mean(), color="gray", ls=":", label="Oracle")
+    ours = np.array([float(v.split()[1]) for v in baseline.read_text().split("\n")[0].split(": ")[1].split(", ")])
+    lines.append((share(np.arange(1, c + 1)), ours - base, "--^", "tab:orange", "Best-of-M,\nour judge"))
+for x, y, style, color, name in lines:
+    axis.plot(x, y, style, ms=3.5, color=color)
+    axis.annotate(name, (x[-1] if name != "Prune at 1 s" else x[0], y.iloc[0] if name == "Prune at 1 s" else y[-1]),
+                  xytext=(-6, 9) if name == "Prune at 1 s" else (5, 0), textcoords="offset points",
+                  ha="left", va="center", fontsize=7, color=color)
+for keep, offset, align in ((1, (-5, 0), "right"), (4, (5, 6), "left"), (8, (5, 0), "left")):
+    point = part[part.keep == keep].iloc[0]
+    axis.annotate(f"Top {keep}", (share(point.cost_full_videos), point.pruned - base), xytext=offset,
+                  textcoords="offset points", ha=align, va="center", fontsize=7, color="tab:blue")
+first = part[part.keep == 1].iloc[0]                # the main budget: keep 1 of c
+x1 = share(first.cost_full_videos)
+axis.axvline(x1, color="0.5", lw=0.6, ls=":")
+if ours is not None:
+    other = np.interp(first.cost_full_videos, np.arange(1, c + 1), ours) - base
+    axis.annotate("", (x1, first.pruned - base), (x1, other), arrowprops=dict(arrowstyle="<->", color="0.3", lw=0.7))
+    axis.text(x1 - 0.08, (first.pruned - base + other) / 2, f"+{first.pruned - base - other:.2f}", ha="right", va="center", fontsize=7)
+axis.axhline(0, color="0.7", lw=0.6)
+axis.set_xlim(0, c * hours * 1.25)
 axis.set_xlabel("GPU time per scenario (A100-hours)")
-axis.set_ylabel("Physics-IQ score of the pick")
+axis.set_ylabel("Gain over a random pick")
 axis.spines[["top", "right"]].set_visible(False)
-axis.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0, 0.88))
 fig.tight_layout()
 fig.savefig(folder / "curve.png", dpi=300)
