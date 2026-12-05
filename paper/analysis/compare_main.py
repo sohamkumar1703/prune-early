@@ -142,6 +142,10 @@ for keep, offset, align in ((1, (-5, 0), "right"), (4, (5, 6), "left"), (8, (5, 
     point = part[part.keep == keep].iloc[0]
     axis.annotate(f"Top {keep}", (share(point.cost_full_videos), point.pruned - base), xytext=offset,
                   textcoords="offset points", ha=align, va="center", fontsize=7, color="tab:blue")
+for m, offset, align in ((1, (-3, 8), "right"), (4, (-4, 8), "right"), (8, (-6, 0), "right")):  # M of both best-of-M lines
+    y = (ours[m - 1] if ours is not None else full[m].mean()) - base
+    axis.annotate(f"M={m}", (share(m), y), xytext=offset, textcoords="offset points",
+                  ha=align, va="center", fontsize=7, color="0.35")
 first = part[part.keep == 1].iloc[0]                # the main budget: keep 1 of c
 x1 = share(first.cost_full_videos)
 axis.axvline(x1, color="0.5", lw=0.6, ls=":")
