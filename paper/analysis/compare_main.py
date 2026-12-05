@@ -1,5 +1,6 @@
 """The main result (Table 1 and the pruning curve). Compares the frozen judge at 1 s with a random pick,
-the oracle and GeoPhys++, and compares pruning with best-of-M at equal GPU time.
+the oracle and GeoPhys++, and compares pruning with best-of-M at equal GPU time. Pruning keeps the judge's top K
+at 1 s and is scored by the mean Physics-IQ score of the K finished candidates.
 
     python analysis/compare_main.py outputs/magi_4.5B/distill_4.5B_main
 
@@ -105,8 +106,7 @@ def equal_compute(cost):
 
 curve = []
 for keep in range(1, c + 1):
-    survivors = order[:, :keep]
-    pruned = np.array([true[i, survivors[i, geophys_pick(i, survivors[i])]] for i in rows])
+    pruned = true[rows[:, None], order[:, :keep]].mean(1)          # mean 5 s score of the kept candidates
     for mode, cost in (("resume", c * f + keep * (1 - f)), ("restart", c * f + keep)):
         if cost > c:
             continue
@@ -124,7 +124,7 @@ plt.rcParams.update({"font.size": 8})          # drawn at column width, so the t
 fig, axis = plt.subplots(figsize=(3.4, 2.5))
 part = curve[curve["mode"] == "resume"]            # the figure shows survivors that keep running (restart is in curve.csv)
 axis.plot(part.cost_full_videos * hours, part.pruned, "-o", ms=4, label="Prune at 1 s")
-for keep, offset, align in ((1, (-5, 0), "right"), (4, (0, 6), "center"), (8, (0, -11), "center")):
+for keep, offset, align in ((1, (-5, 0), "right"), (4, (5, 7), "left"), (8, (0, 9), "center")):
     point = part[part.keep == keep].iloc[0]
     axis.annotate(f"Top {keep}", (point.cost_full_videos * hours, point.pruned), xytext=offset, textcoords="offset points",
                   ha=align, va="center", fontsize=7, color="tab:blue")

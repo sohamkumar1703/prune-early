@@ -53,7 +53,7 @@ for _, r in curve.iterrows():
     w = cost - low_m
     base = best_of[8] if low_m == 8 else (1 - w) * best_of[low_m] + w * best_of[low_m + 1]
     survivors_pick = r.pruned
-    # recompute the pruned pick per scenario for the interval: judge's top-K, then GeoPhys++ (as compare_main.py)
+    # pruned = mean 5 s score of the judge's top K (as compare_main.py)
     lines.append(f"keep {int(r.keep)} {r['mode']:7s} cost {cost:.2f} pruned {survivors_pick:.2f} vs judge best-of-M {base.mean():.2f}"
                  f"  difference {survivors_pick - base.mean():+.2f}")
 (MAIN / "judge_baseline.txt").write_text("\n".join(lines) + "\n")

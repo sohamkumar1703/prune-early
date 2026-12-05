@@ -82,7 +82,7 @@ We chose the judge on the public 24B videos, froze it, and tested it on 2,112 ne
 
 \paragraph{Test videos.} We generated our own candidates with MAGI-1 4.5B-distill from the real video before the switch point and the benchmark's text prompt. The test set has 16 seeds for the center camera of all 66 experiments and 8 seeds for the 132 left and right scenarios, 2,112 videos.
 
-\paragraph{Task.} For each scenario a generator produces $N$ candidates $x_1,\dots,x_N$, one chunk of about 1\,s at a time. A judge scores each candidate from its first $t$ seconds, $s(x_i^{1:t})$, with $t=1$\,s by default, and keeps the $K$ highest. With $K=1$ this picks the final video. With $K>1$ the survivors are finished and a full-video verifier picks among them.
+\paragraph{Task.} For each scenario a generator produces $N$ candidates $x_1,\dots,x_N$, one chunk of about 1\,s at a time. A judge scores each candidate from its first $t$ seconds, $s(x_i^{1:t})$, with $t=1$\,s by default, and keeps the $K$ highest. With $K=1$ this picks the final video. With $K>1$ the survivors are finished, and we report their mean score.
 
 \paragraph{Metrics.} \emph{Quality} is the official Physics-IQ Verified score of the kept video. It compares where things move in the generated continuation and in a second real recording, using three motion-mask measures and a pixel error, scaled so that the second real recording scores 100. \emph{Gain} is the quality of the pick minus the mean quality of all $N$ candidates, the expected quality of a random pick. We give 95\% bootstrap intervals that resample whole experiments. \emph{Saved} is the share of GPU time that pruning avoids.
 
@@ -167,16 +167,16 @@ Oracle & 65.13 & 58.76 & $+0.15$ \\
 \toprule
 \textbf{Category} & \textbf{Exp.} & $K{=}1$ & $K{=}2$ & \textbf{Oracle} \\
 \midrule
-Solid mechanics & 38 & $+3.81$ & $+4.24$ & $+13.93$ \\
-Fluid dynamics & 15 & $+3.72$ & $+5.79$ & $+15.90$ \\
-Optics & 8 & $+4.55$ & $+2.38$ & $+8.69$ \\
-Thermodynamics & 3 & $+12.44$ & $+12.44$ & $+22.34$ \\
-Magnetism & 2 & $+10.24$ & $+18.36$ & $+18.36$ \\
+Solid mechanics & 38 & $+3.81$ & $+2.72$ & $+13.93$ \\
+Fluid dynamics & 15 & $+3.72$ & $+5.40$ & $+15.90$ \\
+Optics & 8 & $+4.55$ & $+2.22$ & $+8.69$ \\
+Thermodynamics & 3 & $+12.44$ & $+5.09$ & $+22.34$ \\
+Magnetism & 2 & $+10.24$ & $+9.99$ & $+18.36$ \\
 \midrule
-All & 66 & $+4.46$ & $+5.17$ & $+14.26$ \\
+All & 66 & $+4.46$ & $+3.60$ & $+14.26$ \\
 \bottomrule
 \end{tabular}
-\caption{Gain over a random pick by physics category on 4.5B, 8 candidates (seeds 0 to 7), keeping the judge's top $K$. For $K{=}2$ GeoPhys++ picks between the two.}
+\caption{Gain over a random pick by physics category on 4.5B, 8 candidates (seeds 0 to 7), keeping the judge's top $K$. For $K{=}2$ it is the mean of the two kept.}
 \label{tab:cat}
 \end{table}
 
@@ -211,7 +211,7 @@ $N$ & \textbf{Gain (95\% CI)} & \textbf{Seeds 0..$N{-}1$} & \textbf{Oracle} \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.78\columnwidth]{curve.png}
-\caption{Quality against A100-hours per scenario (4.5B, 8 candidates). Pruning keeps the judge's top $K$ at 1\,s, then GeoPhys++ picks. Best-of-$M$ picks among $M$ full videos.}
+\caption{Quality against A100-hours per scenario (4.5B, 8 candidates). Pruning keeps the judge's top $K$ at 1\,s and shows their mean score. Best-of-$M$ picks among $M$ full videos.}
 \label{fig:curve}
 \vspace{6pt}
 \centering\small
@@ -220,20 +220,20 @@ $N$ & \textbf{Gain (95\% CI)} & \textbf{Seeds 0..$N{-}1$} & \textbf{Oracle} \\
 $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 \midrule
 1 & 2.8 & 48\% & 48.97 & $+4.46$ \\
-2 & 3.1 & 41\% & 49.67 & $+5.17$ \\
-4 & 3.9 & 27\% & 49.50 & $+5.00$ \\
-8 & 5.3 & 0\% & 46.00 & $+1.50$ \\
+2 & 3.1 & 41\% & 48.10 & $+3.60$ \\
+4 & 3.9 & 27\% & 46.65 & $+2.14$ \\
+8 & 5.3 & 0\% & 44.51 & $0.00$ \\
 \bottomrule
 \end{tabular}
-\captionof{table}{Keeping the judge's top $K$ of 8 at 1\,s, with GeoPhys++ picking the final one. \emph{Cost} is in A100-hours per scenario.}
+\captionof{table}{Keeping the judge's top $K$ of 8 at 1\,s. \emph{Quality} is the mean score of the $K$ kept. \emph{Cost} is in A100-hours per scenario.}
 \label{tab:k}
 \end{figure}
 
 \subsection*{Q3. Does pruning beat best-of-$M$ at equal compute?}
 
-\paragraph{Pruning against best-of-$M$.} Best-of-$M$ averages over all subsets of $M$ candidates, interpolated between whole $M$. Pruning scores above GeoPhys++ best-of-$M$ at every budget from 2.8 to 4.7 A100-hours (Figure~\ref{fig:curve}). Keeping 1 of 8 costs 2.8 A100-hours and gains $+1.87$ ($+0.47$ to $+3.36$) over best-of-$M$ picked by our own judge at that budget. Starting 8 and stopping early gives more options than finishing about 4.
+\paragraph{Pruning against best-of-$M$.} Best-of-$M$ averages over all subsets of $M$ candidates, interpolated between whole $M$. Keeping 1 to 4 scores above GeoPhys++ best-of-$M$ at the same budget, 2.8 to 3.9 A100-hours (Figure~\ref{fig:curve}). Keeping 1 of 8 costs 2.8 A100-hours and gains $+1.87$ ($+0.47$ to $+3.36$) over best-of-$M$ picked by our own judge at that budget. Starting 8 and stopping early gives more options than finishing about 4.
 
-\paragraph{Keeping two.} Keeping 2 and letting GeoPhys++ choose gives the highest quality, a gain of $+5.17$, and still saves 41\% (Table~\ref{tab:k}). The early judge removes clear failures, and the full-video verifier separates the two that remain.
+\paragraph{Keeping more.} Quality falls as more are kept, from 48.97 with 1 to 48.10 with 2 and 46.65 with 4 (Table~\ref{tab:k}), since each extra survivor ranks lower in the judge's order. Keeping 1 gives both the highest quality and the largest saving.
 
 \paragraph{Cost of judging.} Scoring the 8 first seconds of an experiment takes 1.4\,s on a laptop CPU, against 166 A100-minutes of generation, so the saving stays at 48\%. With one GPU per candidate, 7 of the 8 GPUs are free after 18 minutes, and the kept run ends at about the time an uninterrupted one would.
 

@@ -1,6 +1,6 @@
 """Table 2. Gain over a random pick for each physics category, keeping K = 1, 2 or 4 of 8 candidates
-after the first second, on the 528 main-run videos. For K > 1, GeoPhys++ picks among the kept candidates
-once they are finished.
+after the first second, on the 528 main-run videos. For K > 1 the score is the mean Physics-IQ score of the kept
+candidates once they are finished, the expected score of a random pick among them.
 
     python analysis/category_by_k.py
 
@@ -22,16 +22,7 @@ geophys = pd.read_csv(MAIN / "geophys_scores.csv", index_col=0)
 scenarios, seeds = list(geophys.index), list(geophys.columns)
 true = true.loc[scenarios, seeds].to_numpy()
 judge = judge.loc[scenarios, seeds].to_numpy()
-members = np.load(MAIN / "geophys_members.npy")
 rows = np.arange(len(scenarios))
-
-
-def geophys_pick(scenario, survivors):
-    """Same as analysis/compare_main.py: GeoPhys++ re-fused among the survivors only. Lower is better."""
-    votes = members[:, scenario][:, survivors]
-    median = np.nanmedian(votes, axis=1, keepdims=True)
-    spread = 1.4826 * np.nanmedian(np.abs(votes - median), axis=1, keepdims=True) + 1e-9
-    return int(np.nan_to_num(np.clip((votes - median) / spread, -30, 30)).sum(0).argmin())
 
 
 def interval(values):
@@ -46,13 +37,11 @@ groups = np.array([category[s[:4]] for s in scenarios])
 order = np.argsort(-judge, axis=1, kind="stable")
 gains = {}
 for keep in (1, 2, 4):
-    survivors = order[:, :keep]
-    pick = np.array([true[i, survivors[i, geophys_pick(i, survivors[i])]] for i in rows])
-    gains[keep] = pick - true.mean(1)
+    gains[keep] = true[rows[:, None], order[:, :keep]].mean(1) - true.mean(1)     # mean of the kept candidates
 gains["oracle"] = true.max(1) - true.mean(1)
 
-lines = ["Gain over random by physics category, MAGI-1 4.5B, 8 candidates, judge keeps K at 1 s, GeoPhys++ picks",
-         "among survivors. 95% CI resampling experiments (one center scenario per experiment).", "",
+lines = ["Gain over random by physics category, MAGI-1 4.5B, 8 candidates, judge keeps K at 1 s, mean score",
+         "of the kept candidates. 95% CI resampling experiments (one center scenario per experiment).", "",
          f"{'category':16} {'exp':>3}  " + "  ".join(f"{'K=' + str(k) if k != 'oracle' else 'oracle':>22}" for k in gains)]
 for name in ["all"] + sorted(set(groups), key=lambda c: -(groups == c).sum()):
     mask = np.ones(len(groups), bool) if name == "all" else groups == name
