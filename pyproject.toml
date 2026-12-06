@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prune-early"
-version = "1.0.0"
+version = "1.0.1"
 description = "Pick which video-generation candidates to finish from their first second, and stop the rest early"
 readme = "prune_early/README.md"
 license = "MIT"

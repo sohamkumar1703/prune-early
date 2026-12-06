@@ -18,6 +18,6 @@ from prune_early._api import Choice, PruneEarlyError, VideoError, find_videos, j
 from prune_early.early_signals import motion_grid
 from prune_early.frozen_judge import first_second_grids, score_from_grids, signals_from_grids
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __all__ = ["judge", "score", "keep", "Choice", "PruneEarlyError", "VideoError", "find_videos",
            "score_from_grids", "signals_from_grids", "first_second_grids", "motion_grid", "__version__"]
