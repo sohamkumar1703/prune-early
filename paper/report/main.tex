@@ -165,17 +165,17 @@ Oracle & 65.13 & 58.76 & $+0.15$ \\
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Category} & \textbf{Exp.} & \textbf{Gain} & \textbf{95\% CI} & \textbf{Oracle} \\
+\textbf{Category} & \textbf{Exp.} & \textbf{Gain (95\% CI)} & \textbf{Oracle} \\
 \midrule
-Solid mechanics & 38 & $+3.81$ & $+1.41$, $+6.32$ & $+13.93$ \\
-Fluid dynamics & 15 & $+3.72$ & $-1.01$, $+8.91$ & $+15.90$ \\
-Optics & 8 & $+4.55$ & $+1.52$, $+7.76$ & $+8.69$ \\
-Thermodynamics & 3 & $+12.44$ & $-1.30$, $+20.72$ & $+22.34$ \\
-Magnetism & 2 & $+10.24$ & $-0.47$, $+20.96$ & $+18.36$ \\
+Solid mechanics & 38 & $+3.81$ ($+1.41$, $+6.32$) & $+13.93$ \\
+Fluid dynamics & 15 & $+3.72$ ($-1.01$, $+8.91$) & $+15.90$ \\
+Optics & 8 & $+4.55$ ($+1.52$, $+7.76$) & $+8.69$ \\
+Thermodynamics & 3 & $+12.44$ ($-1.30$, $+20.72$) & $+22.34$ \\
+Magnetism & 2 & $+10.24$ ($-0.47$, $+20.96$) & $+18.36$ \\
 \midrule
-All & 66 & $+4.46$ & $+2.49$, $+6.61$ & $+14.26$ \\
+All & 66 & $+4.46$ ($+2.49$, $+6.61$) & $+14.26$ \\
 \bottomrule
 \end{tabular}
 \caption{Gain of the judge's pick over a random pick by physics category on 4.5B, 8 candidates (seeds 0 to 7).}
@@ -215,13 +215,14 @@ $N$ & \textbf{Gain (95\% CI)} & \textbf{Seeds 0..$N{-}1$} & \textbf{Oracle} \\
 \label{fig:curve}
 \vspace{6pt}
 \centering\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}ccccc@{}}
 \toprule
-$K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
+$K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain (95\% CI)} \\
 \midrule
-1 & 2.8 & 48\% & 48.97 & $+4.46$ \\
-2 & 3.1 & 41\% & 48.10 & $+3.60$ \\
-4 & 3.9 & 27\% & 46.65 & $+2.14$ \\
+1 & 2.8 & 48\% & 48.97 & $+4.46$ ($+2.49$, $+6.61$) \\
+2 & 3.1 & 41\% & 48.10 & $+3.60$ ($+1.83$, $+5.46$) \\
+4 & 3.9 & 27\% & 46.65 & $+2.14$ ($+1.05$, $+3.27$) \\
 8 & 5.3 & 0\% & 44.51 & $0.00$ \\
 \bottomrule
 \end{tabular}
@@ -245,14 +246,14 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}cccccc@{}}
+\begin{tabular}{@{}ccccc@{}}
 \toprule
-$\tau$ & \textbf{Share} & \textbf{Saved} & \textbf{Gain} & \textbf{95\% CI} & \textbf{Agree} \\
+$\tau$ & \textbf{Share} & \textbf{Saved} & \textbf{Gain (95\% CI)} & \textbf{Agree} \\
 \midrule
-0.02 & 4\% & 84\% & $+3.02$ & $+1.05$, $+5.03$ & 0.41 \\
-0.10 & 13\% & 76\% & $+4.17$ & $+1.95$, $+6.43$ & 0.61 \\
-0.30 & 27\% & 64\% & $+3.55$ & $+1.49$, $+5.62$ & 0.73 \\
-1.00 & 45\% & 48\% & $+4.46$ & $+2.49$, $+6.61$ & 1.00 \\
+0.02 & 4\% & 84\% & $+3.02$ ($+1.05$, $+5.03$) & 0.41 \\
+0.10 & 13\% & 76\% & $+4.17$ ($+1.95$, $+6.43$) & 0.61 \\
+0.30 & 27\% & 64\% & $+3.55$ ($+1.49$, $+5.62$) & 0.73 \\
+1.00 & 45\% & 48\% & $+4.46$ ($+2.49$, $+6.61$) & 1.00 \\
 \bottomrule
 \end{tabular}
 \caption{The frozen judge on MAGI-1's guess of the first second at noise level $\tau$, 4.5B, 8 candidates. \emph{Share} is when the guess is ready as a share of a full run, \emph{Agree} how often the pick matches the $\tau=1$ pick.}
