@@ -2,7 +2,7 @@
 
 **Generate several videos, stop each after its first second, and finish only the best one.**
 
-`prune-early` is a small, training-free judge for best-of-N video generation. Give it the candidates you made for one prompt. It reads only their first second, scores how much of each frame moves and how well that motion agrees with the other candidates, and tells you which ones to finish. With MAGI-1, picking 1 of 8 this way scored +4.46 Physics-IQ points above a random pick and cost 48% less GPU time than finishing all 8.
+`prune-early` is a small, training-free judge for best-of-N video generation. Give it the candidates you made for one prompt. It reads only their first second, scores how much of each frame moves and how well that motion agrees with the other candidates, and tells you which ones to finish. With MAGI-1, picking 1 of 8 this way scored +2.48 Physics-IQ points above a random pick on a typical set of seeds (+4.46 on the paper's seeds 0 to 7) and cost 48% less GPU time than finishing all 8.
 
 <p align="center"><img src="https://raw.githubusercontent.com/sohamkumar1703/prune-early/main/figures/overview.png" width="100%" alt="Method overview"></p>
 
@@ -83,7 +83,7 @@ Bad input raises `prune_early.PruneEarlyError` with a message that says what to 
 - **Judge all candidates of a prompt together.** Each candidate is scored against the others, so the scores of one prompt cannot be compared with those of another.
 - **Whole videos or just the first second both work.** Only the first second is read. To save GPU time, stop your generator after one second, judge, then continue only the kept candidates.
 - **Score the frames as they will appear in the final video.** Encode the first second once, with the same codec and quality as your full videos. Re-compressing a clip changes the motion masks a little and can change the pick.
-- **More candidates help.** The gain grows from 4 to 16 candidates.
+- **More candidates help.** The gain grows from 2 to 8 candidates.
 - **It rewards agreement.** If most candidates make the same mistake, the judge keeps the mistake.
 
 ## How it works

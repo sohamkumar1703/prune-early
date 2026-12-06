@@ -36,15 +36,17 @@ With 8 candidates and K = 1 this costs 8 × 0.45 + 0.55 = 4.15 full videos inste
 
 Test set, 66 scenarios × 8 candidates of MAGI-1 4.5B-distill, scored with the official Physics-IQ Verified scorer.
 
-| Pick 1 of 8 candidates at 1 s | Physics-IQ |
+| Pick 1 of 8 candidates at 1 s (seeds 0 to 7) | Physics-IQ |
 |---|---|
 | Random | 44.51 |
 | GeoPhys++ (best published verifier) | 45.29 |
 | **Prune Early (ours)** | **48.97** (+4.46, 95% CI +2.49 to +6.61) |
 | Oracle | 58.76 |
 
-- Stopping the other 7 after one second saves **48% of GPU time** and still beats GeoPhys++ given the whole 5 s video (46.00).
-- The gain holds on all three camera views and in every physics category, and grows with the number of candidates.
+- On a typical set of 8 seeds (200 random sets drawn from 16) the gain is **+2.48** (+1.02 to +3.81). Seeds 0 to 7, above, are a favourable set.
+- Stopping the other 7 after one second saves **48% of GPU time** (47.1% measured on four experiments). At that cost it beats finishing fewer videos and picking with the same judge by **+1.87** (+0.47 to +3.36).
+- Its pick scores 2.96 above GeoPhys++ given the whole 5 s video (46.00), with a 95% interval of −0.26 to +6.29.
+- The gain holds on all three camera views and is positive in every physics category, and it grows with the number of candidates.
 
 <p align="center"><a href="figures/curve.png"><img src="figures/curve.png" width="55%" alt="Quality against GPU time"></a></p>
 
