@@ -245,14 +245,14 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}ccccc@{}}
+\begin{tabular}{@{}cccccc@{}}
 \toprule
-$\tau$ & \textbf{Share} & \textbf{Saved} & \textbf{Gain} & \textbf{Agree} \\
+$\tau$ & \textbf{Share} & \textbf{Saved} & \textbf{Gain} & \textbf{95\% CI} & \textbf{Agree} \\
 \midrule
-0.02 & 4\% & 84\% & $+3.02$ & 0.41 \\
-0.10 & 13\% & 76\% & $+4.17$ & 0.61 \\
-0.30 & 27\% & 64\% & $+3.55$ & 0.73 \\
-1.00 & 45\% & 48\% & $+4.46$ & 1.00 \\
+0.02 & 4\% & 84\% & $+3.02$ & $+1.05$, $+5.03$ & 0.41 \\
+0.10 & 13\% & 76\% & $+4.17$ & $+1.95$, $+6.43$ & 0.61 \\
+0.30 & 27\% & 64\% & $+3.55$ & $+1.49$, $+5.62$ & 0.73 \\
+1.00 & 45\% & 48\% & $+4.46$ & $+2.49$, $+6.61$ & 1.00 \\
 \bottomrule
 \end{tabular}
 \caption{The frozen judge on MAGI-1's guess of the first second at noise level $\tau$, 4.5B, 8 candidates. \emph{Share} is when the guess is ready as a share of a full run, \emph{Agree} how often the pick matches the $\tau=1$ pick.}
@@ -261,9 +261,7 @@ $\tau$ & \textbf{Share} & \textbf{Saved} & \textbf{Gain} & \textbf{Agree} \\
 
 \subsection*{Q5. Can the judge decide before the first second is finished?}
 
-\paragraph{Deciding before 1\,s.} We decoded the guesses for 1,584 runs (66 experiments, 8 seeds, 3 levels). At $\tau=0.3$, our pre-registered main number, the guess is ready at 27\% of a run and the judge gains $+3.55$ ($+1.49$ to $+5.62$), which saves 64\% instead of 48\% (Table~\ref{tab:preview}).
-
-\paragraph{Why rough guesses suffice.} Early picks match the 1\,s pick in only 41\% to 73\% of scenarios, yet they gain nearly as much. The judge reads where things move, which a blurry guess already shows.
+\paragraph{Deciding before 1\,s.} We decoded 1,584 guesses (8 seeds, 3 levels). Every guess beats a random pick, each interval above zero (Table~\ref{tab:preview}), even the earliest, ready at 4\% of a run ($+3.02$, 84\% saved). At $\tau=0.3$ the judge gains $+3.55$ and saves 64\%, and $\tau=0.10$ does best, $+4.17$ with 76\% saved. Early picks match the 1\,s pick in only 41\% to 73\% of scenarios yet gain nearly as much, as the judge reads where things move, which a blurry guess already shows. Why the middle guess does best needs further study, as the intervals overlap.
 
 \begin{table}[t]
 \centering\small
