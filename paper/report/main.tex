@@ -32,7 +32,9 @@ The cost is the problem. Verifiers score finished videos, so all $N$ versions ar
 
 We built such a judge. It trains no network and rests on one bet. All versions continue the same real video, so motion that many of them share is more likely to be right, while errors such as flicker differ between seeds.
 
-We chose the judge on the public 24B videos, froze it, and tested it on 2,112 new MAGI-1 4.5B videos we generated. From the first second its pick gains $+4.46$ points over a random pick on the center camera with seeds 0 to 7, and $+2.48$ on a typical set of 8 seeds. The gain holds on all three cameras and grows with more candidates. Stopping the others saves 48\% of the GPU time (47.1\% measured on four experiments), the pick scores 2.96 above GeoPhys++ on the finished videos, and it beats best-of-$M$ picked by our own judge at the same cost by $+1.87$ ($+0.47$ to $+3.36$).
+We chose the judge on the public 24B videos, froze it, and tested it on 2,112 new MAGI-1 4.5B videos we generated. From the first second its pick gains $+2.48$ points over a random pick on a typical set of 8 center-camera seeds, and $+4.46$ on seeds 0 to 7. The gain holds on all three cameras and grows with more candidates.
+
+Stopping the other 7 of 8 after the first second saves 48\% of the GPU time, and 47.1\% in four live stopping tests. At that cost the pick beats best-of-$M$ picked by our own judge by $+1.87$ ($+0.47$ to $+3.36$), and it scores 2.96 above GeoPhys++ on the finished videos.
 
 \begin{figure*}[t]
 \centering
@@ -80,7 +82,7 @@ We chose the judge on the public 24B videos, froze it, and tested it on 2,112 ne
 
 \paragraph{Model.} MAGI-1~\citep{magi1} is an autoregressive video model that denoises a video in 24-frame chunks, in order, each conditioned on the earlier ones. This order is what makes early stopping possible. MAGI-1 comes in two sizes, so we choose a judge on one and test it on the other. For choosing we use the \href{https://huggingface.co/datasets/CInterno/GeoPhys-features}{GeoPhys release}~\citep{geophys}, 16 MAGI-1 24B candidates for each of the 198 scenarios, with their released Physics-IQ scores.
 
-\paragraph{Test videos.} We generated our own candidates with MAGI-1 4.5B-distill from the real video before the switch point and the benchmark's text prompt. The test set has 16 seeds for the center camera of all 66 experiments and 8 seeds for the 132 left and right scenarios, 2,112 videos. Every 4.5B result uses 8 candidates, seeds 0 to 7. The 16 center seeds serve Q2, to check that the gain is not a lucky draw of seeds.
+\paragraph{Test videos.} We generated our own candidates with MAGI-1 4.5B-distill from the real video before the switch point and the benchmark's text prompt. The test set has 16 seeds for the center camera of all 66 experiments and 8 seeds for the 132 left and right scenarios, 2,112 videos. Our main 4.5B comparisons use seeds 0 to 7. Q2 draws subsets of the 16 center seeds to check that the gain is not a lucky draw of seeds.
 
 \paragraph{Task.} For each scenario a generator produces $N$ candidates $x_1,\dots,x_N$, one chunk of about 1\,s at a time. A judge scores each candidate from its first $t$ seconds, $s(x_i^{1:t})$, with $t=1$\,s by default, and keeps the $K$ highest. With $K=1$ this picks the final video. With $K>1$ the survivors finish and we report their mean score.
 
@@ -239,7 +241,7 @@ $K$ & \textbf{Cost} & \textbf{Saved} & \textbf{Quality} & \textbf{Gain} \\
 
 \subsection*{Q4. Does the recipe carry to other families?}
 
-\paragraph{Other families.} \href{https://huggingface.co/datasets/yongyizang/physicsiq-candidates}{Public candidates} of Wan~2.2 (A14B and 5B) and Cosmos3 (32B and 8B) generate whole clips at once, so they test selection only. The recipe transfers. With signals reselected on the larger model of each family by the same greedy search, the smaller one gains $+2.60$ ($+0.87$ to $+4.57$) for Wan~2.2 and $+0.78$ ($-0.46$ to $+2.05$) for Cosmos3.
+\paragraph{Other families.} \href{https://huggingface.co/datasets/yongyizang/physicsiq-candidates}{Public candidates} of Wan~2.2 (A14B and 5B) and Cosmos3 (32B and 8B) generate whole clips at once, so they test selection only. With signals reselected on the larger model of each family by the same greedy search, the smaller one gains $+2.60$ ($+0.87$ to $+4.57$) for Wan~2.2 and $+0.78$ ($-0.46$ to $+2.05$) for Cosmos3.
 
 \begin{table}[t]
 \centering\small
@@ -283,7 +285,7 @@ All 3 & 45.01 & 48.84 & 58.56 & $+3.82$ ($+2.45$, $+5.24$) \\
 
 \subsection*{Q6. Does it hold on the side cameras?}
 
-\paragraph{Side cameras.} We generated 8 candidates for all 132 left and right scenarios and applied the frozen judge unchanged. It gains on every view, with every interval above zero, and $+3.82$ over all 198 scenarios (Table~\ref{tab:views}). Its signals compare candidates of one scenario, so the camera does not matter.
+\paragraph{Side cameras.} We generated 8 candidates for all 132 left and right scenarios and applied the frozen judge unchanged. It gains on every view, with every interval above zero, and $+3.82$ over all 198 scenarios (Table~\ref{tab:views}).
 
 \section{Code Overview}
 
