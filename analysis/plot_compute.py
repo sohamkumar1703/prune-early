@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-root = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3]) / "paper/outputs"   # default: this repository
-out = sys.argv[2] if len(sys.argv) > 2 else str(Path(__file__).resolve().parents[1] / "figures/compute_fixed.pdf")
+root = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]) / "paper/outputs"   # default: this repository
+out = sys.argv[2] if len(sys.argv) > 2 else str(Path(__file__).resolve().parents[1] / "paper/report/figures/compute_fixed.pdf")
 folder = root / "magi_4.5B/distill_4.5B_main"
 order = pd.read_csv(folder / "geophys_scores.csv", index_col=0)
 truth = pd.read_csv(folder / "per_video_scores.csv", index_col=0).loc[order.index, order.columns].to_numpy()

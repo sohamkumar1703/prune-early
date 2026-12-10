@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-paper = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3]) / "paper"   # default: this repository
+paper = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]) / "paper"   # default: this repository
 data = paper / "outputs/num_candidates/distill_4.5B_16seeds"
 scores = pd.read_csv(data / "per_video_scores.csv", index_col=0)
 scores = scores[scores.index.str.contains("perspective-center")].dropna()

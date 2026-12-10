@@ -38,5 +38,5 @@ def main(root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, nargs="?", default=Path(__file__).resolve().parents[3], help="repository root (default: this repository)")
+    parser.add_argument("root", type=Path, nargs="?", default=Path(__file__).resolve().parents[1], help="repository root (default: this repository)")
     main(parser.parse_args().root)
