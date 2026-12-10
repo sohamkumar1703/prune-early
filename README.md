@@ -48,11 +48,13 @@ Test set, 66 scenarios × 8 candidates of MAGI-1 4.5B-distill, scored with the o
 - Its pick scores 2.96 above GeoPhys++ given the whole 5 s video (46.00), with a 95% interval of −0.26 to +6.29.
 - The gain holds on all three camera views and is positive in every physics category, and it grows with the number of candidates.
 
-<p align="center"><a href="figures/curve.png"><img src="figures/curve.png" width="55%" alt="Quality against GPU time"></a></p>
+<p align="center"><a href="figures/curve.png"><img src="figures/curve.png" width="70%" alt="Gain over random against GPU time, and when keeping more than one"></a></p>
+
+Fixed seeds 0 to 7, center camera. A, each method returns one video. At 2.76 A100-hours, pruning to one beats best-of-M with the same judge by 1.87. B, the mean gain of all retained videos falls as more are kept.
 
 <p align="center"><a href="figures/examples.png"><img src="figures/examples.png" width="100%" alt="Picks on three test scenarios"></a></p>
 
-Picks on three test scenarios, with the Physics-IQ score of each pick. The last row is a failure. Details are in the [paper](paper/report/main.pdf).
+Each row shows the last input frame and three continuations 1.5 s later. Our judge ranked eight candidates after one second, and GeoPhys++ ranked the same eight after five seconds. Parentheses give the Physics-IQ Verified score of each full clip. The last row is a failure. Details are in the [paper](paper/report/main.pdf).
 
 ## 4. Quick start
 
