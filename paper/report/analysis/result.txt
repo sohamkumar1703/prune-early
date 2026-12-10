@@ -1,0 +1,3 @@
+Full-video equivalents: 4.15452204041104 A100-hours: 2.7596056607744104
+fixed 0-7 gain over random: 4.462450773606363 matched-compute gain: 1.8703983931880432 95% CI: [0.46869475 3.35657317]
+all eight-seed subsets gain over random: 2.497800281140202 matched-compute gain: 0.6810654614694631 95% CI: [-0.20710031  1.46340011]

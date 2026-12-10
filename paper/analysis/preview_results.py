@@ -52,9 +52,11 @@ for scenario, level, values in Parallel(n_jobs=4)(delayed(judge_one)(s, lv) for 
     judge[level].loc[scenario] = values
 pd.concat(judge, names=["t"]).to_csv(OUT / f"preview_judge_scores{SUFFIX}.csv")
 
-# timing: when each preview is ready, as a share of the same video's full main run
+# timing: when each preview is ready, as a share of the same video's full main run. Timed on seeds 0-3, as the test
+# rule names (Table 5). A few seed 4-7 runs were slow, which raises their mean but not their median.
+TIMING_SEEDS = [s for s in SEEDS if s < 4]
 preview_time = pd.concat([pd.read_csv(f) for f in PREVIEWS.glob("gpu*/preview_timing.csv")])
-preview_time = preview_time[preview_time.scenario_id.isin(scenarios) & preview_time.seed.isin(SEEDS)]
+preview_time = preview_time[preview_time.scenario_id.isin(scenarios) & preview_time.seed.isin(TIMING_SEEDS)]
 preview_time = preview_time.drop_duplicates(["scenario_id", "seed", "t"])      # two candidates were recorded twice
 main_time = pd.concat([pd.read_csv(f) for f in MAIN_VIDEOS.glob("gpu*/timing.csv")])
 main_time = main_time[main_time.scenario_id.isin(scenarios) & main_time.seed.isin(SEEDS) & (main_time.num_frames == 120)]
